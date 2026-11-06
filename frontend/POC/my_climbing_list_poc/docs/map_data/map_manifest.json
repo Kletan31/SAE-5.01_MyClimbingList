@@ -1,0 +1,199 @@
+{
+  "source": "app/src/applications/core/static/core/media/map",
+  "maps": [
+    {
+      "mapId": 3,
+      "file": "maps/3.svg",
+      "svgId": "montaudran",
+      "viewBox": "0 0 2000 2000",
+      "width": "2000",
+      "height": "2000",
+      "disciplinesPresent": [
+        "bloc",
+        "voie"
+      ],
+      "zoneCount": 82,
+      "routeZoneCount": 62,
+      "blocZoneCount": 20
+    },
+    {
+      "mapId": 4,
+      "file": "maps/4.svg",
+      "svgId": "albi",
+      "viewBox": "0 0 2000 2000",
+      "width": "2000",
+      "height": "2000",
+      "disciplinesPresent": [
+        "bloc",
+        "voie"
+      ],
+      "zoneCount": 57,
+      "routeZoneCount": 44,
+      "blocZoneCount": 13
+    },
+    {
+      "mapId": 5,
+      "file": "maps/5.svg",
+      "svgId": "grabels",
+      "viewBox": "0 0 2000 2000",
+      "width": "2000",
+      "height": "2000",
+      "disciplinesPresent": [
+        "bloc",
+        "voie"
+      ],
+      "zoneCount": 55,
+      "routeZoneCount": 44,
+      "blocZoneCount": 11
+    },
+    {
+      "mapId": 7,
+      "file": "maps/7.svg",
+      "svgId": "saintMartin",
+      "viewBox": "0 0 2000 2000",
+      "width": "2000",
+      "height": "2000",
+      "disciplinesPresent": [
+        "bloc",
+        "voie"
+      ],
+      "zoneCount": 60,
+      "routeZoneCount": 47,
+      "blocZoneCount": 13
+    },
+    {
+      "mapId": 9,
+      "file": "maps/9.svg",
+      "svgId": "odysseum",
+      "viewBox": "0 0 2000 2000",
+      "width": "2000",
+      "height": "2000",
+      "disciplinesPresent": [
+        "bloc",
+        "voie"
+      ],
+      "zoneCount": 74,
+      "routeZoneCount": 67,
+      "blocZoneCount": 7
+    },
+    {
+      "mapId": 10,
+      "file": "maps/10.svg",
+      "svgId": "marseille",
+      "viewBox": "0 0 2000 2000",
+      "width": "2000",
+      "height": "2000",
+      "disciplinesPresent": [
+        "voie"
+      ],
+      "zoneCount": 97,
+      "routeZoneCount": 97,
+      "blocZoneCount": 0
+    },
+    {
+      "mapId": 12,
+      "file": "maps/12.svg",
+      "svgId": "nantes",
+      "viewBox": "0 0 2000 2000",
+      "width": "2000",
+      "height": "2000",
+      "disciplinesPresent": [
+        "bloc",
+        "voie"
+      ],
+      "zoneCount": 65,
+      "routeZoneCount": 59,
+      "blocZoneCount": 6
+    },
+    {
+      "mapId": 14,
+      "file": "maps/14.svg",
+      "svgId": "metz",
+      "viewBox": "0 0 2000 2000",
+      "width": "2000",
+      "height": "2000",
+      "disciplinesPresent": [
+        "bloc",
+        "voie"
+      ],
+      "zoneCount": 52,
+      "routeZoneCount": 39,
+      "blocZoneCount": 13
+    },
+    {
+      "mapId": 15,
+      "file": "maps/15.svg",
+      "svgId": "perpignan",
+      "viewBox": "0 0 2000 2000",
+      "width": "2000",
+      "height": "2000",
+      "disciplinesPresent": [
+        "bloc",
+        "voie"
+      ],
+      "zoneCount": 53,
+      "routeZoneCount": 43,
+      "blocZoneCount": 10
+    },
+    {
+      "mapId": 18,
+      "file": "maps/18.svg",
+      "svgId": "portet",
+      "viewBox": "0 0 2000 2000",
+      "width": "2000",
+      "height": "2000",
+      "disciplinesPresent": [
+        "bloc",
+        "voie"
+      ],
+      "zoneCount": 101,
+      "routeZoneCount": 88,
+      "blocZoneCount": 13
+    },
+    {
+      "mapId": 19,
+      "file": "maps/19.svg",
+      "svgId": "loisirama",
+      "viewBox": "0 0 2000 2000",
+      "width": "2000",
+      "height": "2000",
+      "disciplinesPresent": [
+        "bloc",
+        "voie"
+      ],
+      "zoneCount": 90,
+      "routeZoneCount": 80,
+      "blocZoneCount": 10
+    },
+    {
+      "mapId": 20,
+      "file": "maps/20.svg",
+      "svgId": "landes",
+      "viewBox": "0 0 2000 2000",
+      "width": "2000",
+      "height": "2000",
+      "disciplinesPresent": [
+        "bloc",
+        "voie"
+      ],
+      "zoneCount": 78,
+      "routeZoneCount": 71,
+      "blocZoneCount": 7
+    },
+    {
+      "mapId": 100,
+      "file": "maps/100.svg",
+      "svgId": "lisboa",
+      "viewBox": "0 0 2000 2000",
+      "width": "2000",
+      "height": "2000",
+      "disciplinesPresent": [
+        "bloc",
+        "voie"
+      ],
+      "zoneCount": 49,
+      "routeZoneCount": 43,
+      "blocZoneCount": 6
+    }
+  ]
+}
