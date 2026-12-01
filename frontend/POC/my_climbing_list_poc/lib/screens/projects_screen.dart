@@ -128,7 +128,10 @@ class _ProjectsScreen extends StatelessWidget {
                                     Expanded(
                                       child: Center(
                                         child: _BadgeTemporaire(
-                                          proprietes: ligne.proprietes,
+                                          etiquettes: [
+                                            ligne.style,
+                                            ligne.propriete.nom,
+                                          ],
                                         ),
                                       ),
                                     ),
@@ -221,15 +224,15 @@ class _DetailProjet extends StatelessWidget {
  * Classe temporaire pour afficher les propriétés sous forme de badge.
  */
 class _BadgeTemporaire extends StatelessWidget {
-  final List<String> proprietes;
+  final List<String> etiquettes;
 
-  const _BadgeTemporaire({required this.proprietes});
+  const _BadgeTemporaire({required this.etiquettes});
 
   @override
   Widget build(BuildContext context) {
     return Column(
       mainAxisSize: MainAxisSize.min,
-      children: proprietes
+      children: etiquettes
           .map(
             (propriete) => Padding(
               padding: const EdgeInsets.only(bottom: 4),

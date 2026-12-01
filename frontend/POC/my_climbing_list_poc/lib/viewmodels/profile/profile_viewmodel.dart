@@ -120,36 +120,20 @@ class AccountViewModel extends ChangeNotifier {
     return _nomsSalles[id] ?? 'Salle $id';
   }
 
-  // TODO(data): `proprietes` mélange profil (inclinaison du mur) et style de
-  // grimpe dans la même liste. On les sépare ici avec des listes en dur ;
-  // à terme, deux champs distincts côté API (profil / style).
-  static const _profils = {'dalle', 'vertical', 'dévers'};
-  String? get profilFavori =>
-      _proprieteFavorite((p) => _profils.contains(_cle(p)));
+  String? get profilFavori => _favori(_itemsType.map((i) => i.ligne.style));
   String? get styleFavori =>
-      _proprieteFavorite((p) => !_profils.contains(_cle(p)));
+      _favori(_itemsType.map((i) => i.ligne.propriete.nom));
 
   // Cotation la plus haute parmi les lignes réussies (top)
   String? get cotationMaxi => cotationMax(
       _itemsType.where((i) => i.grimpe.top > 0).map((i) => i.ligne.cotation));
 
-  // "réglette" et "réglettes" sont comptés ensemble
-  String _cle(String p) {
-    final s = p.trim().toLowerCase();
-    return s.endsWith('s') ? s.substring(0, s.length - 1) : s;
-  }
-
-  String? _proprieteFavorite(bool Function(String) garder) {
+  String? _favori(Iterable<String> valeurs) {
     final nb = <String, int>{};
-    final libelle = <String, String>{};
-    for (final i in _itemsType) {
-      for (final p in i.ligne.proprietes.where(garder)) {
-        final k = _cle(p);
-        nb[k] = (nb[k] ?? 0) + 1;
-        libelle.putIfAbsent(k, () => p);
-      }
+    for (final valeur in valeurs) {
+      nb[valeur] = (nb[valeur] ?? 0) + 1;
     }
     if (nb.isEmpty) return null;
-    return libelle[nb.entries.reduce((a, b) => b.value > a.value ? b : a).key];
+    return nb.entries.reduce((a, b) => b.value > a.value ? b : a).key;
   }
 }
