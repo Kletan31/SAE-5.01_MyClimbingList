@@ -15,8 +15,8 @@
     {"id": 10, "nom": "Nantes", "image": "12.jpg", "localisation": "Bordeaux"}
   ],
   "proprietes": [
-    {"id": 1, "nom": "resi", "couleur_hex": "#E53935"},
-    {"id": 2, "nom": "conti", "couleur_hex": "#1E88E5"}
+    {"id": 1, "nom": "resi", "couleur_hex": "#ff0000"},
+    {"id": 2, "nom": "conti", "couleur_hex": "#3939ff"}
   ],
   "lignes": [
     {
