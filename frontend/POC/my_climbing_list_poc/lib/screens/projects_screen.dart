@@ -41,7 +41,7 @@ class _ProjectsScreen extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Text(vm.grimpesFiltrees.length == 1
-                            ? "${vm.grimpesFiltrees.length} ${vm.type == TypeLigne.voie ? "voie" : "bloc"} en projet"
+                            ? "${vm.grimpesFiltrees.length} ${vm.type == TypeLigne.voie ? "voie" : "bloc"} en projet "
                             : vm.grimpesFiltrees.length > 0
                                 ? "${vm.grimpesFiltrees.length} ${vm.type == TypeLigne.voie ? "voies" : "blocs"} en projet "
                                 : "${vm.type == TypeLigne.voie ? "Aucune voie" : "Aucun bloc"} en projet "),
@@ -242,8 +242,7 @@ class _BadgeTemporaire extends StatelessWidget {
                   color: Colors.grey.shade200,
                   borderRadius: BorderRadius.circular(5),
                 ),
-                child: Text(propriete,
-                style: const TextStyle(fontSize: 12)),
+                child: Text(propriete, style: const TextStyle(fontSize: 12)),
               ),
             ),
           )
