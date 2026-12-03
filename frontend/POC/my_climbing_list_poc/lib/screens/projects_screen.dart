@@ -5,6 +5,7 @@ import 'package:my_climbing_list_poc/services/api_service.dart';
 import 'package:my_climbing_list_poc/viewmodels/projects_viewmodel.dart';
 import 'package:my_climbing_list_poc/widgets/grade_badge.dart';
 import 'package:my_climbing_list_poc/widgets/selection_voie_bloc.dart';
+import 'package:my_climbing_list_poc/widgets/tags_ouverture.dart';
 import 'package:provider/provider.dart';
 
 class ProjectsScreen extends StatelessWidget {
@@ -127,10 +128,19 @@ class _ProjectsScreen extends StatelessWidget {
                                     ),
                                     Expanded(
                                       child: Center(
-                                        child: _BadgeTemporaire(
-                                          proprietes: ligne.proprietes,
-                                        ),
-                                      ),
+                                          child: Column(
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment.spaceAround,
+                                              spacing: 5,
+                                              children: [
+                                            TagOuverture(
+                                                valeur: ligne.propriete.nom,
+                                                couleur:
+                                                    ligne.propriete.couleurHex),
+                                            TagOuverture(
+                                              valeur: ligne.style,
+                                            )
+                                          ])),
                                     ),
                                     Expanded(
                                       child: Align(
@@ -215,38 +225,4 @@ class _DetailProjet extends StatelessWidget {
           ],
         ),
       );
-}
-
-/**
- * Classe temporaire pour afficher les propriétés sous forme de badge.
- */
-class _BadgeTemporaire extends StatelessWidget {
-  final List<String> proprietes;
-
-  const _BadgeTemporaire({required this.proprietes});
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: proprietes
-          .map(
-            (propriete) => Padding(
-              padding: const EdgeInsets.only(bottom: 4),
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 3,
-                  vertical: 1,
-                ),
-                decoration: BoxDecoration(
-                  color: Colors.grey.shade200,
-                  borderRadius: BorderRadius.circular(5),
-                ),
-                child: Text(propriete, style: const TextStyle(fontSize: 12)),
-              ),
-            ),
-          )
-          .toList(),
-    );
-  }
 }
