@@ -118,6 +118,58 @@ void main() {
       expect(tester.getRect(_zone('R1')).width, closeTo(taille, 0.01));
     });
 
+    // Emprise du dessin à l'écran, déduite de R1 (300, 300) et du rayon (10)
+    Rect dessinAffiche(WidgetTester tester) {
+      final pxParUnite = tester.getRect(_zone('R1')).width / 20;
+      final r1 = tester.getCenter(_zone('R1'));
+      final c = _plan.cadrage;
+      return Rect.fromLTRB(
+        r1.dx + (c.left - 300) * pxParUnite,
+        r1.dy + (c.top - 300) * pxParUnite,
+        r1.dx + (c.right - 300) * pxParUnite,
+        r1.dy + (c.bottom - 300) * pxParUnite,
+      );
+    }
+
+    testWidgets('le plan ne peut pas sortir de l\'écran', (tester) async {
+      await afficher(tester);
+      final ecran = tester.getRect(find.byType(CarteSalle));
+
+      // Vue d'ensemble : le dessin reste entièrement visible
+      for (final d in const [Offset(-3000, 0), Offset(3000, 3000)]) {
+        await tester.drag(find.byType(InteractiveViewer), d);
+        await tester.pumpAndSettle();
+        final dessin = dessinAffiche(tester);
+        expect(ecran.inflate(0.5).contains(dessin.topLeft), isTrue);
+        expect(ecran.inflate(0.5).contains(dessin.bottomRight), isTrue);
+      }
+
+      // Dézoomé : idem
+      await tester.tap(find.byTooltip('Dézoomer'));
+      await tester.pumpAndSettle();
+      await tester.drag(
+          find.byType(InteractiveViewer), const Offset(-3000, -3000));
+      await tester.pumpAndSettle();
+      expect(
+          ecran.inflate(0.5).contains(dessinAffiche(tester).topLeft), isTrue);
+
+      // Zoomé : le dessin recouvre toujours l'écran
+      await tester.tap(find.byTooltip('Recentrer le plan'));
+      await tester.pumpAndSettle();
+      for (var i = 0; i < 2; i++) {
+        await tester.tap(find.byTooltip('Zoomer'));
+        await tester.pumpAndSettle();
+      }
+      for (final d in const [Offset(3000, 3000), Offset(-6000, -6000)]) {
+        await tester.drag(find.byType(InteractiveViewer), d);
+        await tester.pumpAndSettle();
+        expect(
+            dessinAffiche(tester).inflate(0.5).contains(ecran.topLeft), isTrue);
+        expect(dessinAffiche(tester).inflate(0.5).contains(ecran.bottomRight),
+            isTrue);
+      }
+    });
+
     testWidgets('les zones restent cliquables après zoom', (tester) async {
       await afficher(tester);
       await tester.tap(find.byTooltip('Zoomer'));
