@@ -1,6 +1,7 @@
 import 'package:my_climbing_list_poc/models/contest_model.dart';
 import 'package:my_climbing_list_poc/models/grimpe_model.dart';
 import 'package:my_climbing_list_poc/models/ligne_model.dart';
+import 'package:my_climbing_list_poc/models/plan_salle_model.dart';
 import 'package:my_climbing_list_poc/models/salle_model.dart';
 import 'package:my_climbing_list_poc/models/seance_model.dart';
 import 'package:my_climbing_list_poc/models/suivi_model.dart';
@@ -13,6 +14,11 @@ abstract class ApiService {
   Future<Salle> createSalle(Salle salle);
   Future<Salle> updateSalle(Salle salle);
   Future<void> deleteSalle(int id);
+
+  // Plan 2D d'une salle : GET /salles/{id}/plan
+  // null si la salle n'a pas de plan ; lève une exception si le plan est
+  // introuvable ou invalide.
+  Future<PlanSalle?> getPlanSalle(int salleId);
 
   // Lignes
   Future<List<Ligne>> getLignes({int? salleId, int? userId});

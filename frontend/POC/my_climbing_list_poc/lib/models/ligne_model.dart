@@ -1,3 +1,4 @@
+import 'package:my_climbing_list_poc/models/plan_salle_model.dart';
 import 'package:my_climbing_list_poc/models/propriete_model.dart';
 
 enum TypeLigne { voie, bloc }
@@ -23,6 +24,16 @@ class Ligne {
       required this.couleur,
       required this.secteur,
       required this.dateCreation});
+
+  TypeLigne? get typeLigne => TypeLigne.values.asNameMap()[type];
+
+  /// Identifiant de la zone du plan 2D ("R7" pour une voie au relais 7,
+  /// "S7" pour un bloc du secteur 7), null si l'ouverture n'est pas placée.
+  String? get zoneId {
+    final t = typeLigne;
+    final r = relais;
+    return t == null || r == null ? null : ZonePlan.idPour(t, r);
+  }
 
   factory Ligne.fromJson(Map<String, dynamic> j,
           {required Propriete propriete}) =>

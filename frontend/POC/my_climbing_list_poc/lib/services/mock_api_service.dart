@@ -1,9 +1,11 @@
 import 'dart:convert';
 import 'dart:math';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:my_climbing_list_poc/models/contest_model.dart';
 import 'package:my_climbing_list_poc/models/grimpe_model.dart';
 import 'package:my_climbing_list_poc/models/ligne_model.dart';
+import 'package:my_climbing_list_poc/models/plan_salle_model.dart';
 import 'package:my_climbing_list_poc/models/propriete_model.dart';
 import 'package:my_climbing_list_poc/models/salle_model.dart';
 import 'package:my_climbing_list_poc/models/seance_model.dart';
@@ -11,6 +13,7 @@ import 'package:my_climbing_list_poc/models/suivi_model.dart';
 import 'package:my_climbing_list_poc/models/user_model.dart';
 import 'package:my_climbing_list_poc/services/api_service.dart';
 import 'package:my_climbing_list_poc/services/api_events.dart';
+import 'package:my_climbing_list_poc/services/plan_svg_parser.dart';
 
 class MockApiService implements ApiService {
   final ApiEvents _events;
@@ -89,6 +92,37 @@ class MockApiService implements ApiService {
 
   @override
   Future<void> deleteSalle(int id) => _remove('salles', id);
+
+  // ---------- Plans 2D ----------
+  // Copies exactes de docs/map_data/maps/ (voir assets/plans/README.md)
+  static const _dossierPlans = 'assets/plans/';
+  final Map<String, Future<PlanSalle>> _plans = {};
+
+  @override
+  Future<PlanSalle?> getPlanSalle(int salleId) async {
+    final salle = await getSalle(salleId);
+    if (salle == null) throw StateError('salles/$salleId introuvable');
+    final fichier = salle.plan;
+    if (fichier == null) return null;
+    return _plans[fichier] ??= _chargerPlan(fichier);
+  }
+
+  Future<PlanSalle> _chargerPlan(String fichier) async {
+    final String svg;
+    try {
+      svg = await rootBundle.loadString('$_dossierPlans$fichier');
+    } on FlutterError catch (e) {
+      _plans.remove(fichier); // permet un nouvel essai
+      throw StateError('Plan $fichier introuvable : ${e.message}');
+    }
+    try {
+      // parsing XML d'environ 100 ko : hors du thread UI
+      return await compute(PlanSvgParser.parser, svg);
+    } catch (_) {
+      _plans.remove(fichier);
+      rethrow;
+    }
+  }
 
   // ---------- Lignes ----------
   Future<Ligne> _ligneFromJson(Map<String, dynamic> json) async {

@@ -2,12 +2,19 @@ import 'package:flutter/material.dart';
 
 class AppTheme {
   static const Color accent = Color(0xFFF57C00); // orange
-  static const Color pageAccent = Color.fromARGB(255, 63, 81, 163); // accent bleu sur certains éléments
+  static const Color pageAccent =
+      Color.fromARGB(255, 63, 81, 163); // accent bleu sur certains éléments
   static const Color tagRouge = Colors.red;
   static const Color tagViolet = Colors.purple;
   static const Color tagBleu = Colors.blue;
   static const Color tagBleuClair = Colors.lightBlue;
   static const Color tagDefaut = Color(0xFF333333);
+
+  // Carte 2D (reprend docs/map_data/svg-style-reference.css)
+  static const Color planZone = Color(0xFFE54617); // .primaryColor
+  static const Color planZoneActive = Color(0xFF39529E); // .primaryColor.active
+  static const Color planFond =
+      Colors.white; // fond du dessin, même en thème sombre
 
   static Color couleurTag(String p) {
     final v = p.toLowerCase();
