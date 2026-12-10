@@ -5,16 +5,10 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:my_climbing_list_poc/models/plan_salle_model.dart';
 import 'package:my_climbing_list_poc/theme/app_theme.dart';
 
-/// Plan 2D interactif d'une salle : fond SVG, zones numérotées cliquables,
-/// zoom (pincement ou boutons) et déplacement.
-///
-/// Le fond et les zones partagent le repère du viewBox SVG : un [FittedBox]
-/// adapte ce repère à l'écran, puis [InteractiveViewer] les transforme
-/// ensemble. Les zones ne sont donc jamais positionnées en coordonnées écran.
+
 class CarteSalle extends StatefulWidget {
   final PlanSalle plan;
 
-  /// Zones à afficher (discipline courante, zones vides déjà retirées).
   final List<ZonePlan> zones;
   final String? zoneActive;
   final ValueChanged<String> onZoneChoisie;
@@ -27,15 +21,13 @@ class CarteSalle extends StatefulWidget {
     required this.onZoneChoisie,
   });
 
-  // Zoom relatif au plan entier affiché à l'écran (mêmes bornes que la webapp)
   static const double zoomMin = 0.5;
   static const double zoomMax = 10;
   static const double pasZoom = 1.6;
 
-  // Tailles minimales à l'écran (px logiques) pour rester lisible et cliquable
   static const double rayonMinEcran = 6.5;
   static const double rayonToucherEcran = 22;
-  static const double facteurActif = 1.2; // r=10 -> r=12 sur la webapp
+  static const double facteurActif = 1.2; 
 
   @override
   State<CarteSalle> createState() => _CarteSalleState();
@@ -48,7 +40,7 @@ class _CarteSalleState extends State<CarteSalle>
   Animation<Matrix4>? _transition;
 
   final Map<String, TextPainter> _libelles = {};
-  String? _police; // police du thème, pour les numéros des zones
+  String? _police; 
 
   Size _taille = Size.zero;
   Size? _tailleCadree;
@@ -56,12 +48,12 @@ class _CarteSalleState extends State<CarteSalle>
 
   Rect get _viewBox => widget.plan.viewBox;
 
-  /// Échelle du FittedBox : viewBox entier -> zone d'affichage.
+
   double get _echelleAjustee => _taille.isEmpty
       ? 1
       : min(_taille.width / _viewBox.width, _taille.height / _viewBox.height);
 
-  /// Nombre de pixels écran pour une unité du viewBox.
+  
   double get _echelleEcran =>
       _echelleAjustee * _controleur.value.getMaxScaleOnAxis();
 
@@ -84,9 +76,6 @@ class _CarteSalleState extends State<CarteSalle>
     super.dispose();
   }
 
-  // ---------- Cadrage et zoom ----------
-
-  /// Matrice qui centre l'emprise utile du plan dans la zone d'affichage.
   Matrix4 _matriceCadrage() {
     final f = _echelleAjustee;
     final decalage = Offset(
@@ -125,7 +114,6 @@ class _CarteSalleState extends State<CarteSalle>
     if (t != null) _controleur.value = t.value;
   }
 
-  /// Zoom par bouton, centré sur le milieu de la zone d'affichage.
   void _zoomer(double facteur) {
     final actuel = _controleur.value.getMaxScaleOnAxis();
     final cible =
@@ -139,15 +127,12 @@ class _CarteSalleState extends State<CarteSalle>
       ..multiply(_controleur.value));
   }
 
-  // ---------- Sélection ----------
 
   double _rayonVisuel(ZonePlan z) {
     final r = max(z.rayon, CarteSalle.rayonMinEcran / _echelleEcran);
     return z.id == widget.zoneActive ? r * CarteSalle.facteurActif : r;
   }
 
-  /// Un toucher sélectionne la zone la plus proche (évite les conflits quand
-  /// les zones de toucher se chevauchent en vue dézoomée).
   void _toucher(Offset positionPlan) {
     ZonePlan? plusProche;
     var distanceMin = double.infinity;
@@ -201,8 +186,7 @@ class _CarteSalleState extends State<CarteSalle>
           behavior: HitTestBehavior.opaque,
           onTapUp: (d) => _toucher(d.localPosition + vb.topLeft),
           child: Stack(children: [
-            // Le fond ne dépend pas de la sélection : isolé pour ne pas être
-            // redessiné à chaque clic ou zoom
+            
             Positioned.fill(
               child: RepaintBoundary(
                 child: SvgPicture.string(
@@ -226,8 +210,7 @@ class _CarteSalleState extends State<CarteSalle>
                 ),
               ),
             ),
-            // Cibles d'accessibilité (lecteur d'écran, tests) : la détection
-            // du toucher se fait au niveau du GestureDetector parent
+           
             for (final z in widget.zones)
               Positioned(
                 left: z.centre.dx - vb.left - z.rayon,
@@ -321,7 +304,6 @@ class _ZonesPainter extends CustomPainter {
     canvas.drawCircle(z.centre, r, fond);
     canvas.drawCircle(z.centre, r, contour..strokeWidth = r * 0.12);
 
-    // Le libellé est mis en page une seule fois puis mis à l'échelle
     final texte = libelle(z);
     final largeurMax = r * 1.6;
     final echelle =
@@ -345,7 +327,7 @@ class _ZonesPainter extends CustomPainter {
 class _BoutonsZoom extends StatelessWidget {
   static const double hauteurVerticale = 3 * 40;
 
-  final bool horizontal; // en ligne quand la carte est peu haute
+  final bool horizontal;
   final VoidCallback onPlus, onMoins, onRecentrer;
 
   const _BoutonsZoom({

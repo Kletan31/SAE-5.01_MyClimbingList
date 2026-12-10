@@ -13,14 +13,13 @@ class SeanceDetailViewModel extends ChangeNotifier {
 
   bool chargement = true;
   String? erreur;
-  Salle? salle; // pour le nom dans le header
+  Salle? salle;
   TypeLigne type = TypeLigne.voie;
   bool vueCarte = true;
 
-  // Carte 2D
-  PlanSalle? plan; // null : pas de plan pour cette salle (ou erreur)
-  String? erreurPlan; // plan introuvable ou invalide
-  final Map<TypeLigne, String> _zoneActive = {}; // sélection mémorisée par type
+  PlanSalle? plan;
+  String? erreurPlan;
+  final Map<TypeLigne, String> _zoneActive = {};
   final Map<TypeLigne, List<ZonePlan>> _zonesVisibles = {};
   final Map<TypeLigne, List<Ligne>> _lignesHorsPlan = {};
   final Set<int> _selection = {}; // id des lignes sélectionnées
@@ -36,20 +35,15 @@ class SeanceDetailViewModel extends ChangeNotifier {
   List<Ligne> get lignesSelectionnees =>
       _lignes.where((l) => _selection.contains(l.id)).toList();
 
-  // Vue liste : toute la salle, filtrée voie/bloc
   List<Ligne> get lignesFiltrees =>
       _lignes.where((l) => l.type == type.name).toList();
 
-  // Zones du plan affichées pour le type courant : celles qui ont au moins
-  // une ouverture (comme hideEmptyRelais.js sur la webapp)
   List<ZonePlan> get zonesVisibles => _zonesVisibles[type] ?? const [];
 
-  // Ouvertures sans zone correspondante sur le plan (relais absent ou inconnu)
   List<Ligne> get lignesHorsPlan => _lignesHorsPlan[type] ?? const [];
 
   String? get zoneActive => _zoneActive[type];
 
-  // Vue carte : ouvertures de la zone sélectionnée, ou toute la salle sans plan
   List<Ligne> get lignesDeLaZone {
     if (plan == null) return lignesFiltrees;
     final zone = zoneActive;
@@ -59,7 +53,6 @@ class SeanceDetailViewModel extends ChangeNotifier {
 
   bool estFaite(int ligneId) => _fait.contains(ligneId);
 
-  // Calcule une fois pour toutes les zones visibles et les ouvertures hors plan
   void _indexerZones() {
     _zonesVisibles.clear();
     _lignesHorsPlan.clear();
@@ -84,8 +77,6 @@ class SeanceDetailViewModel extends ChangeNotifier {
     }
   }
 
-  // Garde la sélection du type courant si elle est valide, sinon prend la
-  // première zone disponible ; jamais une zone vide.
   void _initZone(TypeLigne t) {
     final zones = _zonesVisibles[t] ?? const <ZonePlan>[];
     if (zones.any((z) => z.id == _zoneActive[t])) return;
@@ -131,7 +122,6 @@ class SeanceDetailViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  // Une erreur de plan ne bloque pas la page : la liste reste utilisable
   Future<void> _chargerPlan() async {
     try {
       plan = await _api.getPlanSalle(salleId);

@@ -2,8 +2,10 @@ import 'dart:ui';
 
 import 'package:my_climbing_list_poc/models/ligne_model.dart';
 
-/// Zone cliquable d'un plan de salle : relais de voie ("R7") ou secteur de
-/// bloc ("S7"). Les coordonnées sont exprimées dans le repère du viewBox SVG.
+/**
+ * Zone cliquable d'un plan de salle : relais de voie ("R7") ou secteur de
+ * bloc. Les coordonnées sont exprimées dans le repère du viewBox SVG.
+ */
 class ZonePlan {
   final String id;
   final TypeLigne type;
@@ -19,8 +21,6 @@ class ZonePlan {
     required this.rayon,
   });
 
-  /// Convention de jointure historique entre une ouverture et le plan :
-  /// voie + relais 7 => "R7", bloc + relais 7 => "S7".
   static String idPour(TypeLigne type, int numero) => '${prefixe(type)}$numero';
 
   static String prefixe(TypeLigne type) => switch (type) {
@@ -30,7 +30,6 @@ class ZonePlan {
 
   static final _formatId = RegExp(r'^([RS])(\d+)$');
 
-  /// Décompose "R7" en (voie, 7). Renvoie null si l'id ne suit pas la convention.
   static ({TypeLigne type, int numero})? analyserId(String id) {
     final m = _formatId.firstMatch(id);
     if (m == null) return null;
@@ -49,16 +48,11 @@ class ZonePlan {
   String toString() => 'ZonePlan($id, $centre)';
 }
 
-/// Plan 2D d'une salle, prêt à l'affichage.
 class PlanSalle {
-  /// SVG du fond de plan, normalisé pour flutter_svg (styles CSS remplacés par
-  /// des attributs) et débarrassé des zones, qui sont dessinées par Flutter.
   final String svgFond;
 
-  /// Repère logique du plan (viewBox SVG) : fond et zones le partagent.
   final Rect viewBox;
 
-  /// Emprise utile du dessin (dans le viewBox), pour le cadrage initial.
   final Rect cadrage;
 
   final List<ZonePlan> zones;

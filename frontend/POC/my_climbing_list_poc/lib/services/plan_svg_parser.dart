@@ -6,22 +6,18 @@ import 'package:my_climbing_list_poc/models/ligne_model.dart';
 import 'package:my_climbing_list_poc/models/plan_salle_model.dart';
 import 'package:xml/xml.dart';
 
-/// Transforme le SVG brut d'un plan de salle (format de l'ancienne webapp,
-/// fourni aujourd'hui en asset et demain par l'API) en [PlanSalle].
-///
-/// - extrait les zones `R<n>` (groupe `#voie`) et `S<n>` (groupe `#bloc`)
-///   avec la position de leur cercle ;
-/// - retire ces zones du fond : Flutter les dessine lui-même par-dessus ;
-/// - remplace les classes CSS par des attributs SVG, car flutter_svg
-///   n'applique pas de feuille de style externe.
-///
-/// Lève une [FormatException] si le SVG ne respecte pas la convention.
+/**
+ * Transorme les cartes SVG en plans de salle interactifs.
+ * - extrait les zones `R<n>` (groupe `#voie`) et `S<n>` (groupe `#bloc`)
+ * avec la position de leur cercle ;
+ * - retire ces zones du fond : Flutter les dessine lui-même par-dessus ;
+ * - remplace les classes CSS par des attributs SVG, car flutter_svg
+ * n'applique pas de feuille de style externe.
+ * Lève une [FormatException] si le SVG ne respecte pas la convention.
+ */
 class PlanSvgParser {
   PlanSvgParser._();
 
-  /// Styles des classes utilisées par les plans, dans l'ordre de
-  /// docs/map_data/svg-style-reference.css : en cas de conflit, la dernière
-  /// classe de cette liste l'emporte, comme en CSS.
   static const Map<String, Map<String, String>> stylesClasses = {
     'primaryColor': {'fill': '#e54617'},
     'bgGray': {'fill': '#cccccc'},
@@ -37,10 +33,8 @@ class PlanSvgParser {
     'fillNone': {'fill': 'none'},
   };
 
-  /// Classe utilisée par la webapp pour masquer un élément (ex. `#etage` d'Albi).
   static const String classeMasquee = 'd-none';
 
-  /// Marge ajoutée autour du dessin pour le cadrage initial.
   static const double margeCadrage = 40;
 
   static const Map<String, TypeLigne> _groupesDiscipline = {
@@ -71,7 +65,7 @@ class PlanSvgParser {
       if (analyse == null) continue;
 
       final discipline = _disciplineParente(groupe);
-      if (discipline == null) continue; // groupe homonyme hors #voie / #bloc
+      if (discipline == null) continue;
       if (discipline != analyse.type) {
         throw FormatException(
             'Zone $id placée dans le groupe #${discipline.name} : '
@@ -80,8 +74,7 @@ class PlanSvgParser {
       if (zones.any((z) => z.id == id)) {
         throw FormatException('Zone $id présente plusieurs fois dans le plan');
       }
-      // Anomalie connue (plan 18) : <g id="S10"><g id="S91"><circle/></g>…
-      // Le groupe extérieur porte le numéro affiché : on garde celui-là.
+
       final englobante = groupe.ancestorElements
           .where(groupesZones.contains)
           .map((g) => g.getAttribute('id'))
@@ -115,7 +108,6 @@ class PlanSvgParser {
       groupesZones.add(groupe);
     }
 
-    // Le fond ne garde ni les zones (dessinées par Flutter) ni les éléments masqués.
     for (final g in groupesZones) {
       g.remove();
     }
@@ -176,10 +168,6 @@ class PlanSvgParser {
     e.removeAttribute('class');
   }
 
-  /// Emprise approximative du dessin, utilisée uniquement pour le cadrage
-  /// initial (jamais pour positionner les zones). Les éléments transformés et
-  /// les chemins `<path>` sont ignorés : les contours de salle sont des
-  /// polygones/polylignes et suffisent à délimiter le dessin.
   static Rect _calculerCadrage(
       XmlElement svg, List<ZonePlan> zones, Rect viewBox) {
     final points = <Offset>[for (final z in zones) z.centre];
