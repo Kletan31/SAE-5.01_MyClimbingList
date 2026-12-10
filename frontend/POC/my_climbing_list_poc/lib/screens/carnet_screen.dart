@@ -44,7 +44,7 @@ class _CarnetBody extends StatelessWidget {
           _Filtres(vm: vm),
           Expanded(
             child: vm.items.isEmpty
-                ? const Center(child: Text('Aucune ascension pour ce filtre.'))
+                ? const Center(child: Text('Aucune voie pour ce filtre.'))
                 : ListView.separated(
                     itemCount: vm.items.length,
                     separatorBuilder: (_, __) =>
@@ -97,7 +97,7 @@ class _Filtres extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           Text(
-            '$nb ${pluriel(nb, 'ascension')} ${pluriel(nb, 'réalisée')}',
+            '$nb ${pluriel(nb, 'voies')} ${pluriel(nb, 'réalisée')}',
             style: const TextStyle(fontWeight: FontWeight.w700),
           ),
         ],

@@ -18,7 +18,7 @@ class AppTheme {
 
   static Color couleurTag(String p) {
     final v = p.toLowerCase();
-    //POC: Verifier les prorpieter de Ré (A quoi sert-il)
+    //POC: Verifier les prorpieter de Ré
     if (v.contains('rési')) return tagRouge;
     if (v.contains('conti')) return tagBleu;
     if (v.contains('bloc')) return tagViolet;
