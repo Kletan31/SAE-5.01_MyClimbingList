@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:my_climbing_list_poc/services/api_events.dart';
 import 'package:provider/provider.dart';
+import '../../services/api_events.dart';
 import '../../services/api_service.dart';
+import '../../theme/app_theme.dart';
+import '../../utils/format.dart';
 import '../../viewmodels/home/home_viewmodel.dart';
-import 'package:intl/intl.dart';
+import '../../widgets/chiffre.dart';
+import '../../widgets/etiquette.dart';
 import '../../widgets/grade_badge.dart';
 import 'session_detail_screen.dart';
 
@@ -26,6 +29,7 @@ class _HomeView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final vm = context.watch<HomeViewModel>();
+    final nb = vm.sessions.length;
 
     return SafeArea(
       child: vm.chargement
@@ -34,7 +38,7 @@ class _HomeView extends StatelessWidget {
               ? Center(child: Text('Erreur : ${vm.erreur}'))
               : Column(children: [
                   _ApercuSemaine(
-                    seance: vm.nbSessionsSemaine,
+                    seances: vm.nbSessionsSemaine,
                     montees: vm.monteesSemaine,
                     tops: vm.topsSemaine,
                     max: vm.maxSemaine,
@@ -55,7 +59,7 @@ class _HomeView extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     child: Text(
-                      '${vm.sessions.length} séance${vm.sessions.length > 1 ? 's' : ''} enregistrée${vm.sessions.length > 1 ? 's' : ''}',
+                      '$nb ${pluriel(nb, 'séance')} ${pluriel(nb, 'enregistrée')}',
                       style: const TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
@@ -68,10 +72,10 @@ class _HomeView extends StatelessWidget {
 }
 
 class _ApercuSemaine extends StatelessWidget {
-  final int seance, montees, tops;
+  final int seances, montees, tops;
   final String? max;
   const _ApercuSemaine({
-    required this.seance,
+    required this.seances,
     required this.montees,
     required this.tops,
     required this.max,
@@ -79,28 +83,17 @@ class _ApercuSemaine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Column(children: [
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-          decoration: BoxDecoration(
-            color: const Color(0xFF2E2E2E),
-            borderRadius: BorderRadius.circular(4),
-          ),
-          child: const Text('Aperçu de la semaine',
-              style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600)),
-        ),
+        const Etiquette(
+            texte: 'Aperçu de la semaine', couleur: AppTheme.fondEtiquette),
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 16),
           child:
               Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
-            _Stat(valeur: '$seance', label: seance > 1 ? 'Séances' : 'Séance'),
-            _Stat(
-                valeur: '$montees', label: montees > 1 ? 'Montées' : 'Montée'),
+            Chiffre(valeur: '$seances', label: pluriel(seances, 'Séance')),
+            Chiffre(valeur: '$montees', label: pluriel(montees, 'Montée')),
             const SizedBox(height: 32, child: VerticalDivider(width: 1)),
-            _Stat(valeur: '$tops', label: 'Top'),
-            _Stat(valeur: max ?? '-', label: 'Max'),
+            Chiffre(valeur: '$tops', label: 'Top'),
+            Chiffre(valeur: max ?? '-', label: 'Max'),
           ]),
         ),
       ]);
@@ -109,8 +102,6 @@ class _ApercuSemaine extends StatelessWidget {
 class _SessionTile extends StatelessWidget {
   final Session session;
   const _SessionTile({required this.session});
-
-  String get _date => DateFormat('dd MMM yyyy').format(session.date);
 
   @override
   Widget build(BuildContext context) => InkWell(
@@ -148,34 +139,21 @@ class _SessionTile extends StatelessWidget {
                       ),
                     ]),
                     const SizedBox(height: 6),
-                    Text(_date,
+                    Text(formatDateLongue(session.date),
                         style: const TextStyle(
                             fontSize: 14,
                             fontStyle: FontStyle.italic,
                             fontWeight: FontWeight.w600)),
                   ]),
             ),
-            _Stat(
+            Chiffre(
                 valeur: '${session.montees}',
-                label: session.montees > 1 ? 'Montées' : 'Montée'),
+                label: pluriel(session.montees, 'Montée')),
             const SizedBox(height: 40, child: VerticalDivider(width: 24)),
-            _Stat(valeur: '${session.tops}', label: 'Top'),
+            Chiffre(valeur: '${session.tops}', label: 'Top'),
             const SizedBox(width: 20),
             GradeBadge(cotation: session.max, label: 'Max'),
           ]),
         ),
       );
-}
-
-class _Stat extends StatelessWidget {
-  final String valeur, label;
-  const _Stat({required this.valeur, required this.label});
-
-  @override
-  Widget build(BuildContext context) => Column(children: [
-        Text(valeur,
-            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-        const SizedBox(height: 4),
-        Text(label, style: const TextStyle(fontSize: 11, color: Colors.grey)),
-      ]);
 }

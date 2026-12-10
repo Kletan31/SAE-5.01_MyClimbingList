@@ -1,33 +1,28 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:my_climbing_list_poc/services/api_events.dart';
 import 'package:my_climbing_list_poc/services/api_service.dart';
+import 'package:my_climbing_list_poc/theme/app_theme.dart';
+import 'package:my_climbing_list_poc/utils/format.dart';
 import 'package:my_climbing_list_poc/viewmodels/carnet_viewmodel.dart';
 import 'package:my_climbing_list_poc/widgets/app_header.dart';
 import 'package:my_climbing_list_poc/widgets/carnet_ligne.dart';
 import 'package:provider/provider.dart';
-import 'package:my_climbing_list_poc/services/api_events.dart';
 
 class CarnetScreen extends StatelessWidget {
-  final bool showHeader;
-
-  const CarnetScreen({super.key, this.showHeader = true});
+  const CarnetScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final body = ChangeNotifierProvider(
-      create: (context) => CarnetViewModel(
-        context.read<ApiService>(),
-        context.read<ApiEvents>(),)..charger(),
-      child: const _CarnetBody(),
-    );
-
-    return showHeader
-        ? Scaffold(
-            appBar: const AppHeader(title: 'Carnet'),
-            body: body,
-          )
-        : body;
-  }
+  Widget build(BuildContext context) => Scaffold(
+        appBar: const AppHeader(title: 'Carnet', retour: true),
+        body: ChangeNotifierProvider(
+          create: (context) => CarnetViewModel(
+            context.read<ApiService>(),
+            context.read<ApiEvents>(),
+          )..charger(),
+          child: const _CarnetBody(),
+        ),
+      );
 }
 
 class _CarnetBody extends StatelessWidget {
@@ -53,7 +48,7 @@ class _CarnetBody extends StatelessWidget {
                 : ListView.separated(
                     itemCount: vm.items.length,
                     separatorBuilder: (_, __) =>
-                        const Divider(height: 1, color: Color(0xFF333333)),
+                        const Divider(height: 1, color: AppTheme.separateur),
                     itemBuilder: (_, index) {
                       final item = vm.items[index];
                       return CarnetLigneTile(
@@ -77,6 +72,7 @@ class _Filtres extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final nb = vm.items.length;
     return Padding(
       padding: const EdgeInsets.only(top: 16, bottom: 14),
       child: Column(
@@ -86,14 +82,14 @@ class _Filtres extends StatelessWidget {
             children: [
               _FilterButton(
                 icon: LucideIcons.zap,
-                color: const Color(0xFFFFB300),
+                color: AppTheme.couleurFlash,
                 selected: vm.flashActif,
                 onPressed: vm.changerFlash,
               ),
               const SizedBox(width: 48),
               _FilterButton(
                 icon: LucideIcons.arrowUp,
-                color: const Color(0xFFA8D63B),
+                color: AppTheme.couleurTop,
                 selected: vm.topActif,
                 onPressed: vm.changerTop,
               ),
@@ -101,7 +97,7 @@ class _Filtres extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           Text(
-            '${vm.items.length} ${vm.items.length > 1 ? 'voies réalisées' : 'voie réalisée'}',
+            '$nb ${pluriel(nb, 'ascension')} ${pluriel(nb, 'réalisée')}',
             style: const TextStyle(fontWeight: FontWeight.w700),
           ),
         ],

@@ -1,3 +1,4 @@
+import 'package:my_climbing_list_poc/models/classement_model.dart';
 import 'package:my_climbing_list_poc/models/contest_model.dart';
 import 'package:my_climbing_list_poc/models/grimpe_model.dart';
 import 'package:my_climbing_list_poc/models/ligne_model.dart';
@@ -5,6 +6,10 @@ import 'package:my_climbing_list_poc/models/salle_model.dart';
 import 'package:my_climbing_list_poc/models/seance_model.dart';
 import 'package:my_climbing_list_poc/models/suivi_model.dart';
 import 'package:my_climbing_list_poc/models/user_model.dart';
+
+// POC : pas d'authentification, on prend l'utilisateur 1.
+// TODO(auth): remplacer par l'id de l'utilisateur connecté.
+const int idUtilisateurCourant = 1;
 
 abstract class ApiService {
   // Salles : GET/POST /salles, GET/PUT/DELETE /salles/{id}
@@ -39,6 +44,9 @@ abstract class ApiService {
   Future<Contest> createContest(Contest contest);
   Future<Contest> updateContest(Contest contest);
   Future<void> deleteContest(int id);
+
+  // Classement Alti Ligue : GET /classements?type=voie|bloc
+  Future<List<Classement>> getClassement(TypeLigne type);
 
   // Séances
   Future<List<Seance>> getSeances({int? userId});

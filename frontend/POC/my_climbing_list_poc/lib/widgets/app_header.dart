@@ -4,7 +4,14 @@ import '../screens/profile/profile_screen.dart';
 
 class AppHeader extends StatelessWidget implements PreferredSizeWidget {
   final String title;
-  const AppHeader({super.key, required this.title});
+  final bool retour; // affiche « < Retour » à gauche
+  final bool boutonProfil; // false sur la page Profil elle-même
+  const AppHeader({
+    super.key,
+    required this.title,
+    this.retour = false,
+    this.boutonProfil = true,
+  });
 
   @override
   Size get preferredSize => const Size.fromHeight(kToolbarHeight);
@@ -15,6 +22,16 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
 
     return AppBar(
       centerTitle: true,
+      leadingWidth: retour ? 100 : null,
+      leading: retour
+          ? TextButton.icon(
+              onPressed: () => Navigator.of(context).pop(),
+              style: TextButton.styleFrom(
+                  foregroundColor: Theme.of(context).colorScheme.onSurface),
+              icon: const Icon(LucideIcons.chevronLeft, size: 20),
+              label: const Text('Retour'),
+            )
+          : null,
       title: Transform(
         alignment: Alignment.center,
         transform: Matrix4.skewX(-0.3),
@@ -32,13 +49,14 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
         ),
       ),
       actions: [
-        IconButton(
-          icon: const Icon(LucideIcons.circleUser),
-          iconSize: 28,
-          onPressed: () => Navigator.of(context).push(
-            MaterialPageRoute(builder: (_) => const ProfileScreen()),
+        if (boutonProfil)
+          IconButton(
+            icon: const Icon(LucideIcons.circleUser),
+            iconSize: 28,
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const ProfileScreen()),
+            ),
           ),
-        ),
       ],
     );
   }

@@ -1,11 +1,10 @@
 import 'package:flutter/foundation.dart';
+import 'package:my_climbing_list_poc/models/cotation.dart';
 import 'package:my_climbing_list_poc/models/grimpe_model.dart';
 import 'package:my_climbing_list_poc/models/ligne_model.dart';
+import 'package:my_climbing_list_poc/models/seance_model.dart';
 import 'package:my_climbing_list_poc/services/api_events.dart';
 import 'package:my_climbing_list_poc/services/api_service.dart';
-
-// POC : pas d'authentification, on prend l'utilisateur 1
-const int _userId = 1;
 
 class HomeViewModel extends ChangeNotifier {
   final ApiService _api;
@@ -23,12 +22,12 @@ class HomeViewModel extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
-    _desabonner(); 
+    _desabonner();
     super.dispose();
   }
 
   List<Session> sessions = [];
-  bool chargement = false;
+  bool chargement = true;
   String? erreur;
 
   Future<void> charger({bool silencieux = false}) async {
@@ -38,41 +37,55 @@ class HomeViewModel extends ChangeNotifier {
       notifyListeners();
     }
     try {
-      final salles = await _api.getSalles();
-      final nomsSalles = {for (final s in salles) s.id: s.nom};
+      final nomsSalles = {for (final s in await _api.getSalles()) s.id: s.nom};
       final lignes = {for (final l in await _api.getLignes()) l.id: l};
-      final seances = await _api.getSeances(userId: _userId);
-      final grimpes = await _api.getGrimpes();
+      final seances = await _api.getSeances(userId: idUtilisateurCourant);
+
+      // Grimpes regroupées par séance
+      final grimpesParSeance = <int, List<Grimpe>>{};
+      for (final g in await _api.getGrimpes()) {
+        grimpesParSeance.putIfAbsent(g.idSeance, () => []).add(g);
+      }
 
       sessions = [
         for (final s in seances)
-          () {
-            final items = [
-              for (final g in grimpes.where((g) => g.idSeance == s.idSeance))
-                if (lignes[g.idLigne] != null)
-                  LigneGrimpee(ligne: lignes[g.idLigne]!, grimpe: g),
-            ];
-            // Une séance peut toucher plusieurs salles (via ses lignes)
-            final noms = {
-              for (final i in items)
-                nomsSalles[i.ligne.salleId] ?? 'Salle ${i.ligne.salleId}'
-            };
-            return Session(
-              id: s.idSeance,
-              date: s.date,
-              nom: noms.isEmpty ? 'Séance' : noms.join(', '),
-              items: items,
-            );
-          }(),
+          _construireSession(
+              s, grimpesParSeance[s.idSeance] ?? const [], lignes, nomsSalles),
       ]..sort((a, b) => b.date.compareTo(a.date));
+      erreur = null;
     } catch (e) {
       erreur = e.toString();
     }
+    if (_disposed) return;
     chargement = false;
     notifyListeners();
   }
 
-  // Aperçu de la semaine
+  Session _construireSession(
+    Seance seance,
+    List<Grimpe> grimpes,
+    Map<int, Ligne> lignes,
+    Map<int, String> nomsSalles,
+  ) {
+    final items = [
+      for (final g in grimpes)
+        if (lignes[g.idLigne] case final ligne?)
+          LigneGrimpee(ligne: ligne, grimpe: g),
+    ];
+    // Une séance peut toucher plusieurs salles (via ses lignes)
+    final noms = {
+      for (final i in items)
+        nomsSalles[i.ligne.salleId] ?? 'Salle ${i.ligne.salleId}'
+    };
+    return Session(
+      id: seance.idSeance,
+      date: seance.date,
+      nom: noms.isEmpty ? 'Séance' : noms.join(', '),
+      items: items,
+    );
+  }
+
+  // Aperçu de la semaine (depuis lundi)
   List<Session> get sessionsSemaine {
     final now = DateTime.now();
     final lundi = DateTime(now.year, now.month, now.day)
@@ -123,22 +136,4 @@ class Session {
   /// Max = cotation la plus haute parmi les lignes réussies
   String? get max => cotationMax(
       items.where((i) => i.grimpe.top > 0).map((i) => i.ligne.cotation));
-}
-
-/// "6a" -> 60, "6a+" -> 61, "6b" -> 63 ... inconnu -> -1
-int niveauCotation(String cotation) {
-  final m = RegExp(r'^(\d)([abc])(\+?)$', caseSensitive: false)
-      .firstMatch(cotation.trim());
-  if (m == null) return -1;
-  return int.parse(m[1]!) * 10 +
-      (m[2]!.toLowerCase().codeUnitAt(0) - 97) * 3 +
-      (m[3] == '+' ? 1 : 0);
-}
-
-String? cotationMax(Iterable<String> cotations) {
-  String? max;
-  for (final c in cotations) {
-    if (max == null || niveauCotation(c) > niveauCotation(max)) max = c;
-  }
-  return max;
 }

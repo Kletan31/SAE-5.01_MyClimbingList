@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:math';
 import 'package:flutter/services.dart';
+import 'package:my_climbing_list_poc/models/classement_model.dart';
 import 'package:my_climbing_list_poc/models/contest_model.dart';
 import 'package:my_climbing_list_poc/models/grimpe_model.dart';
 import 'package:my_climbing_list_poc/models/ligne_model.dart';
@@ -197,6 +198,14 @@ class MockApiService implements ApiService {
 
   @override
   Future<void> deleteContest(int id) => _remove('contests', id);
+
+  @override
+  Future<List<Classement>> getClassement(TypeLigne type) async =>
+      (await _table('classements'))
+          .map(Classement.fromJson)
+          .where((c) => c.type == type)
+          .toList()
+        ..sort((a, b) => a.rang.compareTo(b.rang));
 
   // ---------- Séances ----------
   @override

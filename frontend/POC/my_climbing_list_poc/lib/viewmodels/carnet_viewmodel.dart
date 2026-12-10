@@ -4,8 +4,6 @@ import 'package:my_climbing_list_poc/models/ligne_model.dart';
 import 'package:my_climbing_list_poc/services/api_events.dart';
 import 'package:my_climbing_list_poc/services/api_service.dart';
 
-const int _userId = 1;
-
 class CarnetItem {
   final Ligne ligne;
   final Grimpe grimpe;
@@ -58,19 +56,20 @@ class CarnetViewModel extends ChangeNotifier {
       final salles = {
         for (final salle in await _api.getSalles()) salle.id: salle.nom
       };
-      final seances = await _api.getSeances(userId: _userId);
       final dates = {
-        for (final seance in seances) seance.idSeance: seance.date
+        for (final seance
+            in await _api.getSeances(userId: idUtilisateurCourant))
+          seance.idSeance: seance.date
       };
       _items = [
         for (final grimpe in await _api.getGrimpes())
-          if (dates[grimpe.idSeance] != null && lignes[grimpe.idLigne] != null)
+          if ((dates[grimpe.idSeance], lignes[grimpe.idLigne])
+              case (final date?, final ligne?))
             CarnetItem(
-              ligne: lignes[grimpe.idLigne]!,
+              ligne: ligne,
               grimpe: grimpe,
-              date: dates[grimpe.idSeance]!,
-              salle: salles[lignes[grimpe.idLigne]!.salleId] ??
-                  'Salle ${lignes[grimpe.idLigne]!.salleId}',
+              date: date,
+              salle: salles[ligne.salleId] ?? 'Salle ${ligne.salleId}',
             ),
       ]..sort((a, b) => b.date.compareTo(a.date));
       erreur = null;
