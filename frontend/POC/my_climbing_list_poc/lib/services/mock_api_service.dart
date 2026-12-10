@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:my_climbing_list_poc/models/contest_model.dart';
 import 'package:my_climbing_list_poc/models/grimpe_model.dart';
 import 'package:my_climbing_list_poc/models/ligne_model.dart';
+import 'package:my_climbing_list_poc/models/propriete_model.dart';
 import 'package:my_climbing_list_poc/models/salle_model.dart';
 import 'package:my_climbing_list_poc/models/seance_model.dart';
 import 'package:my_climbing_list_poc/models/suivi_model.dart';
@@ -90,6 +91,18 @@ class MockApiService implements ApiService {
   Future<void> deleteSalle(int id) => _remove('salles', id);
 
   // ---------- Lignes ----------
+  Future<Ligne> _ligneFromJson(Map<String, dynamic> json) async {
+    final proprieteId = json['propriete_id'] as int;
+    final proprieteJson = await _find('proprietes', proprieteId);
+    if (proprieteJson == null) {
+      throw StateError('proprietes/$proprieteId introuvable');
+    }
+    return Ligne.fromJson(
+      json,
+      propriete: Propriete.fromJson(proprieteJson),
+    );
+  }
+
   @override
   Future<List<Ligne>> getLignes({int? salleId, int? userId}) async {
     // Lignes grimpées par l'utilisateur : grimpe -> séance -> user
@@ -104,28 +117,26 @@ class MockApiService implements ApiService {
           .map((g) => g['id_ligne'] as int)
           .toSet();
     }
-    return (await _table('lignes'))
-        .map(Ligne.fromJson)
-        .where((l) =>
-            (salleId == null || l.salleId == salleId) &&
-            (ligneIds == null || ligneIds.contains(l.id)))
-        .toList();
+    final rows = (await _table('lignes')).where((row) =>
+        (salleId == null || row['salle_id'] == salleId) &&
+        (ligneIds == null || ligneIds.contains(row['id'] as int)));
+    return Future.wait(rows.map(_ligneFromJson));
   }
 
   @override
   Future<Ligne?> getLigne(int id) async {
     final r = await _find('lignes', id);
-    return r == null ? null : Ligne.fromJson(r);
+    return r == null ? null : _ligneFromJson(r);
   }
 
   @override
   Future<Ligne> createLigne(Ligne l) async =>
-      Ligne.fromJson(await _insert('lignes', l.toJson()));
+      _ligneFromJson(await _insert('lignes', l.toJson()));
 
   @override
   Future<Ligne> updateLigne(Ligne l) async {
     await _replace('lignes', l.id, l.toJson());
-    return l;
+    return _ligneFromJson(l.toJson());
   }
 
   @override
