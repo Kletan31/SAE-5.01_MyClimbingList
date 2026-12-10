@@ -2,6 +2,7 @@ import 'package:my_climbing_list_poc/models/contest_model.dart';
 import 'package:my_climbing_list_poc/models/grimpe_model.dart';
 import 'package:my_climbing_list_poc/models/ligne_model.dart';
 import 'package:my_climbing_list_poc/models/plan_salle_model.dart';
+import 'package:my_climbing_list_poc/models/progression_model.dart';
 import 'package:my_climbing_list_poc/models/salle_model.dart';
 import 'package:my_climbing_list_poc/models/seance_model.dart';
 import 'package:my_climbing_list_poc/models/suivi_model.dart';
@@ -33,6 +34,11 @@ abstract class ApiService {
   Future<User> createUser(User user);
   Future<User> updateUser(User user);
   Future<void> deleteUser(int id);
+
+  // Progression : GET /users/{id}/progressions
+  // Calculée côté serveur pour éviter de charger toutes les ouvertures et
+  // grimpes sur le téléphone ; une salle sans ouverture peut être absente.
+  Future<List<ProgressionSalle>> getProgressions({required int userId});
 
   // Suivis
   Future<List<Suivi>> getSuivis(int userId);

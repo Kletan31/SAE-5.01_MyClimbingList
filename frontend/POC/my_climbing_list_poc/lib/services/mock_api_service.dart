@@ -6,6 +6,7 @@ import 'package:my_climbing_list_poc/models/contest_model.dart';
 import 'package:my_climbing_list_poc/models/grimpe_model.dart';
 import 'package:my_climbing_list_poc/models/ligne_model.dart';
 import 'package:my_climbing_list_poc/models/plan_salle_model.dart';
+import 'package:my_climbing_list_poc/models/progression_model.dart';
 import 'package:my_climbing_list_poc/models/propriete_model.dart';
 import 'package:my_climbing_list_poc/models/salle_model.dart';
 import 'package:my_climbing_list_poc/models/seance_model.dart';
@@ -122,6 +123,19 @@ class MockApiService implements ApiService {
       _plans.remove(fichier);
       rethrow;
     }
+  }
+
+  // ---------- Progression ----------
+  @override
+  Future<List<ProgressionSalle>> getProgressions({required int userId}) async {
+    final seanceIds =
+        (await getSeances(userId: userId)).map((s) => s.idSeance).toSet();
+    final grimpes = (await getGrimpes())
+        .where((g) => seanceIds.contains(g.idSeance));
+    return ProgressionSalle.calculer(
+      lignes: await getLignes(),
+      grimpesUtilisateur: grimpes,
+    );
   }
 
   // ---------- Lignes ----------

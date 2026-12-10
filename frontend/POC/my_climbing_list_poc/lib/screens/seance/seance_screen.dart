@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../../models/ligne_model.dart';
+import '../../models/progression_model.dart';
 import '../../models/salle_model.dart';
+import '../../services/api_events.dart';
 import '../../services/api_service.dart';
 import '../../viewmodels/seance/seance_viewmodel.dart';
 import '../../widgets/salle_image.dart';
@@ -12,8 +15,9 @@ class SeanceScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ChangeNotifierProvider(
         // context.read<ApiService>() récupère celui déclaré dans main.dart
-        create: (context) =>
-            SalleViewModel(context.read<ApiService>())..charger(),
+        create: (context) => SalleViewModel(
+            context.read<ApiService>(), context.read<ApiEvents>())
+          ..charger(),
         child: const _SeanceView(),
       );
 }
@@ -133,10 +137,9 @@ class _Infos extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 8),
-        // POC : progressions en dur
-        const _Progression(label: 'Voie', valeur: 0),
+        _Progression(salleId: salle.id, type: TypeLigne.voie),
         const SizedBox(height: 10),
-        const _Progression(label: 'Bloc', valeur: 0),
+        _Progression(salleId: salle.id, type: TypeLigne.bloc),
       ],
     );
   }
@@ -165,27 +168,37 @@ class _IconeCompacte extends StatelessWidget {
       );
 }
 
-// POC : widget temporaire, les % viendront des vraies données
-// à refaire une fois l'API intégrée
+/// Barre de progression de l'utilisateur pour un type d'ouverture d'une salle.
 class _Progression extends StatelessWidget {
-  const _Progression({required this.label, required this.valeur});
+  const _Progression({required this.salleId, required this.type});
 
-  final String label;
-  final double valeur; // entre 0 et 1
+  final int salleId;
+  final TypeLigne type;
+
+  String _texte(Progression? progression) {
+    final label = type == TypeLigne.voie ? 'Voie' : 'Bloc';
+    if (progression == null) return '$label : –';
+    if (progression.total == 0) return '$label : aucune ouverture';
+    return '$label : ${(progression.taux * 100).round()}%';
+  }
 
   @override
-  Widget build(BuildContext context) =>
-      Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('$label : ${(valeur * 100).round()}%',
-            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
-        const SizedBox(height: 4),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(6),
-          child: LinearProgressIndicator(
-            value: valeur,
-            minHeight: 12,
-            backgroundColor: Colors.grey.shade200,
-          ),
+  Widget build(BuildContext context) {
+    final progression = context.select<SalleViewModel, Progression?>(
+        (vm) => vm.progression(salleId, type));
+
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text(_texte(progression),
+          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+      const SizedBox(height: 4),
+      ClipRRect(
+        borderRadius: BorderRadius.circular(6),
+        child: LinearProgressIndicator(
+          value: progression?.taux ?? 0,
+          minHeight: 12,
+          backgroundColor: Colors.grey.shade200,
         ),
-      ]);
+      ),
+    ]);
+  }
 }
