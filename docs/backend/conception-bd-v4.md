@@ -1,4 +1,4 @@
-# Conception Base de données V3
+# Conception Base de données V4
 
 Les tables traitant de l'elo, des projets, des contests et des évènements ne sont pas encore présentes dans cette version.
 
@@ -28,6 +28,9 @@ Une salle d'escalade Altissimo
 | image                        | VARCHAR(255)          | Oui      | Nom de l'image ou URL          |
 
 A clarifier : stockage des images. 
+
+NEW : ajouter une table Favori(salle_id, utilisateur_id)
+Va servir à la fonctionnalité : salle mise en favori
 
 ### Utilisateur
 
