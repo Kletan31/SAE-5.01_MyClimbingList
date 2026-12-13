@@ -6,6 +6,9 @@ import 'package:my_climbing_list_poc/models/salle_model.dart';
 import 'package:my_climbing_list_poc/services/api_service.dart';
 import 'package:my_climbing_list_poc/widgets/ligne_table.dart';
 
+// POC : pas d'authentification, on prend l'utilisateur 1
+const int _userId = 1;
+
 class SeanceDetailViewModel extends ChangeNotifier {
   final ApiService _api;
   final int salleId;
@@ -16,6 +19,7 @@ class SeanceDetailViewModel extends ChangeNotifier {
   Salle? salle;
   TypeLigne type = TypeLigne.voie;
   bool vueCarte = true;
+  bool favori = false;
 
   PlanSalle? plan;
   String? erreurPlan;
@@ -97,9 +101,13 @@ class SeanceDetailViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> charger({int userId = 1}) async {
+  Future<void> charger({int userId = _userId}) async {
     try {
       salle = await _api.getSalle(salleId);
+      // Sans favori connu, la page reste utilisable
+      favori = await _api
+          .getFavori(userId: userId)
+          .then((id) => id == salleId, onError: (_) => false);
       _lignes = await _api.getLignes(salleId: salleId);
 
       final seances = await _api.getSeances(userId: userId);
@@ -144,6 +152,19 @@ class SeanceDetailViewModel extends ChangeNotifier {
   void basculerVue() {
     vueCarte = !vueCarte;
     notifyListeners();
+  }
+
+  /// Même comportement que l'étoile de la liste des salles.
+  Future<void> basculerFavori() async {
+    favori = !favori;
+    notifyListeners();
+    try {
+      await _api.setFavori(userId: _userId, salleId: favori ? salleId : null);
+    } catch (e) {
+      favori = !favori;
+      notifyListeners();
+      rethrow;
+    }
   }
 
   Future<void> basculerFait(int ligneId) async {

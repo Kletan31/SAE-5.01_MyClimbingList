@@ -10,28 +10,37 @@ const int _userId = 1;
 
 class SalleViewModel extends ChangeNotifier {
   final ApiService _api;
-  late final void Function() _desabonner;
+  late final List<void Function()> _desabonnements;
   bool _disposed = false;
 
   SalleViewModel(this._api, ApiEvents events) {
-    // Une nouvelle séance change la progression
-    _desabonner = events.ecouter(
-      {Ressource.seance, Ressource.grimpe, Ressource.lignes},
-      chargerProgressions,
-    );
+    _desabonnements = [
+      // Une nouvelle séance change la progression
+      events.ecouter(
+        {Ressource.seance, Ressource.grimpe, Ressource.lignes},
+        chargerProgressions,
+      ),
+      // Le favori peut aussi changer depuis le détail d'une salle
+      events.ecouter({Ressource.favoris}, chargerFavori),
+    ];
   }
 
   @override
   void dispose() {
     _disposed = true;
-    _desabonner();
+    for (final desabonner in _desabonnements) {
+      desabonner();
+    }
     super.dispose();
   }
 
   List<Salle> salles = [];
-  bool chargement = false;
+  bool chargement = true;
   String? erreur;
   Map<int, ProgressionSalle>? _progressions;
+  int? salleFavoriteId;
+
+  bool estFavori(int salleId) => salleFavoriteId == salleId;
 
   /// null tant que la progression n'est pas disponible (chargement ou erreur).
   Progression? progression(int salleId, TypeLigne type) {
@@ -46,7 +55,10 @@ class SalleViewModel extends ChangeNotifier {
     notifyListeners();
     final progressions = chargerProgressions();
     try {
-      salles = await _api.getSalles();
+      await Future.wait([
+        _api.getSalles().then((s) => salles = s),
+        chargerFavori(),
+      ]);
     } catch (e) {
       erreur = e.toString();
     }
@@ -67,6 +79,31 @@ class SalleViewModel extends ChangeNotifier {
     if (!_disposed) notifyListeners();
   }
 
+  /// Une erreur ici n'empêche pas d'afficher les salles.
+  Future<void> chargerFavori() async {
+    try {
+      salleFavoriteId = await _api.getFavori(userId: _userId);
+    } catch (e) {
+      debugPrint('Salle favorite indisponible : $e');
+    }
+    if (!_disposed) notifyListeners();
+  }
+
+  /// Met la salle en favori, ou la retire si elle l'était déjà.
+  /// L'étoile change tout de suite et revient en arrière si l'API échoue.
+  Future<void> basculerFavori(int salleId) async {
+    final ancien = salleFavoriteId;
+    salleFavoriteId = ancien == salleId ? null : salleId;
+    notifyListeners();
+    try {
+      await _api.setFavori(userId: _userId, salleId: salleFavoriteId);
+    } catch (e) {
+      salleFavoriteId = ancien;
+      if (!_disposed) notifyListeners();
+      rethrow;
+    }
+  }
+
   Future<void> ajouter(Salle s) async {
     final creee = await _api.createSalle(s);
     salles = [...salles, creee]; // opérateur spread : copie de la liste + ajout de l'élément
@@ -85,10 +122,6 @@ class SalleViewModel extends ChangeNotifier {
     await _api.deleteSalle(id);
     salles = salles.where((s) => s.id != id).toList();
     notifyListeners();
-  }
-
-  void mettreFavori(int salleId) {
-    print("Salle $salleId mise en favori");
   }
 
   void afficherStats(int salleId) {

@@ -209,6 +209,22 @@ class MockApiService implements ApiService {
     _notifier('suivis');
   }
 
+  @override
+  Future<int?> getFavori({required int userId}) async {
+    final favori = await _find('favoris', userId, idKey: 'id_utilisateur');
+    return favori?['id_salle'] as int?;
+  }
+
+  @override
+  Future<void> setFavori({required int userId, required int? salleId}) async {
+    final favoris = await _table('favoris')
+      ..removeWhere((r) => r['id_utilisateur'] == userId);
+    if (salleId != null) {
+      favoris.add({'id_utilisateur': userId, 'id_salle': salleId});
+    }
+    _notifier('favoris');
+  }
+
   // ---------- Users ----------
   @override
   Future<List<User>> getUsers() async =>

@@ -1327,6 +1327,7 @@
     {"id_utilisateur": 1, "id_salle": 1},
     {"id_utilisateur": 1, "id_salle": null}
   ],
+  "favoris": [],
   "contests": [
     {"id": 1, "nom": "Open d'automne", "id_salles": [1, 2], "date_debut": "2026-11-15", "date_fin": "2026-11-16", "statut": "a_venir"}
   ],

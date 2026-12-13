@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:my_climbing_list_poc/models/ligne_model.dart';
 import 'package:my_climbing_list_poc/screens/seance/ajout_seance_screen.dart';
+import 'package:my_climbing_list_poc/screens/seance/favori.dart';
 import 'package:my_climbing_list_poc/services/api_service.dart';
 import 'package:my_climbing_list_poc/theme/app_theme.dart';
 import 'package:my_climbing_list_poc/viewmodels/seance/seance_detail_viewmodel.dart';
@@ -37,7 +38,7 @@ class _SeanceDetailView extends StatelessWidget {
             : vm.salle?.nom ?? 'Salle inconnue';
 
     return Scaffold(
-      appBar: AppHeader(title: title),
+      appBar: AppHeader(title: title, retour: 'Liste'),
       body: vm.chargement
           ? const Center(child: CircularProgressIndicator())
           : vm.erreur != null
@@ -81,7 +82,12 @@ class _BandeauSuperieur extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
       child: Row(children: [
-        const SizedBox(width: 48),
+        IconButton(
+          onPressed: () => basculerFavori(context, vm.basculerFavori),
+          tooltip: vm.favori ? 'Retirer des favoris' : 'Mettre en favori',
+          color: vm.favori ? Theme.of(context).colorScheme.primary : null,
+          icon: Icon(vm.favori ? Icons.star : Icons.star_border),
+        ),
         Expanded(
           child: Center(
             child: SelectionVoieBloc(

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../models/ligne_model.dart';
@@ -7,6 +8,8 @@ import '../../services/api_events.dart';
 import '../../services/api_service.dart';
 import '../../viewmodels/seance/seance_viewmodel.dart';
 import '../../widgets/salle_image.dart';
+import '../../widgets/tab_navigator.dart';
+import 'favori.dart';
 import 'seance_detail_screen.dart';
 
 class SeanceScreen extends StatelessWidget {
@@ -16,14 +19,58 @@ class SeanceScreen extends StatelessWidget {
   Widget build(BuildContext context) => ChangeNotifierProvider(
         // context.read<ApiService>() récupère celui déclaré dans main.dart
         create: (context) => SalleViewModel(
-            context.read<ApiService>(), context.read<ApiEvents>())
-          ..charger(),
+            context.read<ApiService>(), context.read<ApiEvents>()),
         child: const _SeanceView(),
       );
 }
 
-class _SeanceView extends StatelessWidget {
+/// Liste des salles. Si l'utilisateur a une salle favorite, son détail
+/// s'ouvre directement à chaque arrivée sur l'onglet Séances.
+class _SeanceView extends StatefulWidget {
   const _SeanceView();
+
+  @override
+  State<_SeanceView> createState() => _SeanceViewState();
+}
+
+class _SeanceViewState extends State<_SeanceView> {
+  ValueListenable<bool>? _ongletActif;
+
+  bool get _ongletAffiche => _ongletActif?.value ?? true;
+
+  @override
+  void initState() {
+    super.initState();
+    _ongletActif = TabNavigator.actifDe(context)
+      ?..addListener(_surChangementOnglet);
+    // Après la construction en cours : charger() notifie l'écran
+    Future.microtask(_charger);
+  }
+
+  @override
+  void dispose() {
+    _ongletActif?.removeListener(_surChangementOnglet);
+    super.dispose();
+  }
+
+  Future<void> _charger() async {
+    await context.read<SalleViewModel>().charger();
+    if (mounted && _ongletAffiche) _ouvrirFavori();
+  }
+
+  void _surChangementOnglet() {
+    if (_ongletAffiche) _ouvrirFavori();
+  }
+
+  void _ouvrirFavori() {
+    final vm = context.read<SalleViewModel>();
+    final salleId = vm.salleFavoriteId;
+    // Uniquement depuis la liste : on n'interrompt pas une autre page ouverte
+    if (vm.chargement || salleId == null || ModalRoute.isCurrentOf(context) == false) {
+      return;
+    }
+    Navigator.of(context).push(_RouteDetail(salleId, animee: false));
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -59,11 +106,7 @@ class _SalleCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => InkWell(
-        onTap: () => Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (_) => SeanceDetailScreen(salleId: salle.id),
-          ),
-        ),
+        onTap: () => Navigator.of(context).push(_RouteDetail(salle.id)),
         child: Padding(
           padding: const EdgeInsets.all(_padding),
           child: LayoutBuilder(
@@ -98,6 +141,8 @@ class _Infos extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final vm = context.read<SalleViewModel>();
+    final favori = context
+        .select<SalleViewModel, bool>((vm) => vm.estFavori(salle.id));
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -119,11 +164,16 @@ class _Infos extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  // POC : favori appelle une méthode vide
                   _IconeCompacte(
-                    icone: Icons.star_border,
+                    icone: favori ? Icons.star : Icons.star_border,
+                    couleur: favori
+                        ? Theme.of(context).colorScheme.primary
+                        : null,
+                    tooltip:
+                        favori ? 'Retirer des favoris' : 'Mettre en favori',
                     taille: 22,
-                    onPressed: () => vm.mettreFavori(salle.id),
+                    onPressed: () => basculerFavori(
+                        context, () => vm.basculerFavori(salle.id)),
                   ),
                 ],
               ),
@@ -150,15 +200,21 @@ class _IconeCompacte extends StatelessWidget {
     required this.icone,
     required this.taille,
     required this.onPressed,
+    this.couleur,
+    this.tooltip,
   });
 
   final IconData icone;
   final double taille;
   final VoidCallback onPressed;
+  final Color? couleur;
+  final String? tooltip;
 
   @override
   Widget build(BuildContext context) => IconButton(
         onPressed: onPressed,
+        tooltip: tooltip,
+        color: couleur,
         padding: EdgeInsets.zero,
         constraints: const BoxConstraints(),
         style: IconButton.styleFrom(
@@ -166,6 +222,22 @@ class _IconeCompacte extends StatelessWidget {
         ),
         icon: Icon(icone, size: taille),
       );
+}
+
+/// Route vers le détail d'une salle. Sans animation d'entrée quand le détail
+/// s'ouvre tout seul, pour ne pas voir la liste glisser à chaque arrivée.
+class _RouteDetail extends MaterialPageRoute<void> {
+  _RouteDetail(int salleId, {this.animee = true})
+      : super(builder: (_) => SeanceDetailScreen(salleId: salleId));
+
+  final bool animee;
+
+  @override
+  Duration get transitionDuration =>
+      animee ? super.transitionDuration : Duration.zero;
+
+  @override
+  Duration get reverseTransitionDuration => super.transitionDuration;
 }
 
 /// Barre de progression de l'utilisateur pour un type d'ouverture d'une salle.

@@ -40,6 +40,11 @@ abstract class ApiService {
   // grimpes sur le téléphone ; une salle sans ouverture peut être absente.
   Future<List<ProgressionSalle>> getProgressions({required int userId});
 
+  // Salle favorite : salleFavoriteId de GET /me, PUT et DELETE /salles/{id}/favorite
+  // Une seule salle favorite par utilisateur : en choisir une remplace l'ancienne.
+  Future<int?> getFavori({required int userId});
+  Future<void> setFavori({required int userId, required int? salleId});
+
   // Suivis
   Future<List<Suivi>> getSuivis(int userId);
   Future<void> addSuivi(Suivi suivi);
