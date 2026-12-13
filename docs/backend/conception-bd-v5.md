@@ -1,6 +1,8 @@
-# Conception Base de données V4
+# Conception Base de données V5
 
 Les tables traitant de l'elo, des projets, des contests et des évènements ne sont pas encore présentes dans cette version.
+
+Nouveau : les tables des contests sont ajoutées à partir des entrées de l'API contest (`/contests` et `/classements`) utilisées par l'application Flutter.
 
 ## Relations
 
@@ -11,6 +13,11 @@ Les tables traitant de l'elo, des projets, des contests et des évènements ne s
 - Ouverture 1:N Grimpe
 - Utilisateur N:N Salle via Suivi
 - Utilisateur 0:1 Salle favorite
+- Nouveau : Salle 1:N Contest 
+- Nouveau : Contest 1:N ContestEquipe
+- Nouveau : Utilisateur N:N ContestEquipe via ContestEquipeMembre
+- Nouveau : Utilisateur 1:N Classement
+- Nouveau : Salle 1:N Classement
 
 ## Tables
 
@@ -137,6 +144,87 @@ Autorisations accordées à une salle pour consulter les séances d'un utilisate
 
 Unicité sur (utilisateur_id, salle_id).
 
+Nouveau
+### Contest
+
+Un contest proposé dans une salle ou dans toutes les salles. Il est permanent (sans date de fin) ou évènementiel (avec dates). Les ouvertures concernées sont sélectionnées par plage de cotations.
+
+Entrée API : `GET/POST /contests`, `GET/PUT/DELETE /contests/{id}`
+
+| Attribut           | Type                       | Nullable | Description                                                         |
+|--------------------|----------------------------|----------|---------------------------------------------------------------------|
+| id                 | INT PK AUTO_INCREMENT      | Non      | Identifiant (API : `id`)                                            |
+| nom                | VARCHAR(255)               | Non      | Nom (API : `nom`)                                                   |
+| description_courte | VARCHAR(255)               | Oui      | Description courte                                                  |
+| description        | TEXT                       | Oui      | Description (API : `description`)                                   |
+| salle_id           | INT FK Salle(id)           | Oui      | Nouveau : passe en nullable, null = contest proposé dans toutes les salles (API : `id_salles`) |
+| discipline         | VARCHAR(5)                 | Non      | Nouveau : `voie` ou `bloc`, même valeurs que Ouverture.type (API : `type`) |
+| format             | VARCHAR(30)                | Oui      | Format du contest                                                   |
+| date_debut         | DATE                       | Oui      | Nouveau : passe en DATE et nullable, null = contest permanent (API : `date_debut`) |
+| date_fin           | DATE                       | Oui      | Nouveau : passe en DATE et nullable, null = contest permanent (API : `date_fin`) |
+| cotation_min       | VARCHAR(50)                | Oui      | Nouveau : cotation minimale des ouvertures concernées (API : `cotation_min`) |
+| cotation_max       | VARCHAR(50)                | Oui      | Nouveau : cotation maximale des ouvertures concernées (API : `cotation_max`) |
+| cree_par_id        | INT FK Utilisateur(id)     | Oui      | Créateur                                                            |
+| contest_initial_id | INT FK Contest(id)         | Oui      | Contest d'origine (contests permanents régénérés)                   |
+| visible            | BOOLEAN                    | Non      | Visible par les grimpeurs                                           |
+| payant             | BOOLEAN                    | Non      | Inscription payante                                                 |
+| par_equipe         | BOOLEAN                    | Non      | Contest par équipe                                                  |
+| permanent_actif    | BOOLEAN                    | Non      | Contest permanent actif                                             |
+| avec_zone          | BOOLEAN                    | Non      | Comptage des zones                                                  |
+| avec_degaines      | BOOLEAN                    | Non      | Comptage des dégaines                                               |
+| masquer_cotations  | BOOLEAN                    | Non      | Masquer les cotations                                               |
+| trier_par_nom      | BOOLEAN                    | Non      | Trier les ouvertures par nom                                        |
+| combine            | BOOLEAN                    | Non      | Contest combiné                                                     |
+| max_participants   | INT                        | Oui      | Nombre maximum de participants                                      |
+
+Nouveau : suppression de `permanent`, le statut n'est plus stocké : il se déduit des dates (`date_fin` null = permanent, `date_fin` passée = terminé, sinon en cours).
+Nouveau : les ouvertures du contest sont celles de la salle dont la discipline correspond et dont la cotation est comprise entre `cotation_min` et `cotation_max`.
+
+### ContestEquipe
+
+Nouveau : équipe d'un contest par équipe.
+
+| Attribut   | Type                  | Nullable | Description  |
+|------------|-----------------------|----------|--------------|
+| id         | INT PK AUTO_INCREMENT | Non      | Identifiant  |
+| contest_id | INT FK Contest(id)    | Non      | Contest      |
+| nom        | VARCHAR(255)          | Non      | Nom          |
+| cree_le    | DATETIME              | Non      | Création     |
+| modifie_le | DATETIME              | Non      | Modification |
+
+### ContestEquipeMembre
+
+Nouveau : membres d'une équipe de contest.
+
+| Attribut       | Type                       | Nullable | Description |
+|----------------|----------------------------|----------|-------------|
+| equipe_id      | INT FK ContestEquipe(id)   | Non      | Équipe      |
+| utilisateur_id | INT FK Utilisateur(id)     | Non      | Membre      |
+
+Clé primaire (equipe_id, utilisateur_id).
+
+### Classement
+
+Nouveau : classement Alti Ligue, calculé par le serveur (une photo par jour et par discipline).
+
+Entrée API : `GET /classements?type=voie|bloc`
+
+| Attribut       | Type                    | Nullable | Description                                                    |
+|----------------|-------------------------|----------|----------------------------------------------------------------|
+| id             | INT PK AUTO_INCREMENT   | Non      | Nouveau : Identifiant                                              |
+| type           | VARCHAR(5)              | Non      | Nouveau : `voie` ou `bloc` (API : `type`)                          |
+| date           | DATE                    | Non      | Nouveau : Date du calcul du classement (API : `date`)              |
+| rang           | INT                     | Non      | Nouveau : Rang (API : `rang`)                                      |
+| utilisateur_id | INT FK Utilisateur(id)  | Non      | Nouveau : Grimpeur, son nom_utilisateur est renvoyé (API : `pseudo`) |
+| salle_id       | INT FK Salle(id)        | Oui      | Nouveau : Salle de rattachement du grimpeur (API : `id_salle`)     |
+| score          | INT                     | Non      | Nouveau : Score (API : `score`)                                    |
+| top            | INT                     | Non      | Nouveau : Nombre de tops (API : `top`)                             |
+| cotation_max   | VARCHAR(50)             | Oui      | Nouveau : Cotation maximale réussie (API : `cotation_max`)         |
+| en_progression | BOOLEAN                 | Non      | Nouveau : Progression depuis le dernier classement (API : `en_progression`) |
+
+Nouveau : unicité sur (type, date, utilisateur_id).
+Nouveau : `salle_id` est renseigné à partir de la salle favorite de l'utilisateur au moment du calcul.
+
 ## Points à clarifier
 
 - Propriétés d'une ouverture.
@@ -146,6 +234,8 @@ Unicité sur (utilisateur_id, salle_id).
 - Direction : accès global autorisé selon ses permissions. 
 - Staff : accès limité à sa salle et aux utilisateurs suivis par cette salle. 
 - Utilisateur : accès à ses propres séances/grimpes.
+- Nouveau : Classement stocké chaque jour (historique) ou calculé à la volée par l'API ?
+- Nouveau : `format`, `description_courte`, `payant`, `combine`… ne sont pas encore utilisés par l'API contest : à garder ?
 
 ## Hypothèses pour contests et évènements
 
