@@ -4,6 +4,7 @@ class AppTheme {
   static const Color accent = Color(0xFFF57C00); // orange
   static const Color pageAccent =
       Color.fromARGB(255, 63, 81, 163); // accent bleu sur certains éléments
+  static const Color tete = Color(0xFFAED548); // voies faisables en tête
   static const Color tagRouge = Colors.red;
   static const Color tagViolet = Colors.purple;
   static const Color tagBleu = Colors.blue;
@@ -15,6 +16,11 @@ class AppTheme {
   static const Color fondEtiquette = Color(0xFF2E2E2E); // pastille sombre
   static const Color fondDetails = Color(0xFFF7F7F7); // ligne dépliée
   static const Color separateur = Color(0xFF333333);
+  // Carte 2D (reprend docs/map_data/svg-style-reference.css)
+  static const Color planZone = Color(0xFFE54617); // .primaryColor
+  static const Color planZoneActive = Color(0xFF39529E); // .primaryColor.active
+  static const Color planFond =
+      Colors.white; // fond du dessin, même en thème sombre
 
   static Color couleurTag(String p) {
     final v = p.toLowerCase();

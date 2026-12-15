@@ -40,7 +40,8 @@ class SessionDetailViewModel extends ChangeNotifier {
 
   String libelleCotation(LigneGrimpee l) => l.ligne.cotation.toLowerCase();
   String libelleRelais(LigneGrimpee l) => 'Relais: ${l.ligne.relais ?? '-'}';
-  String libelleProprietes(LigneGrimpee l) => l.ligne.proprietes.join(', ');
+  String libelleProprietes(LigneGrimpee l) =>
+      '${l.ligne.style}, ${l.ligne.propriete.nom}';
 
   /// Ex. : "3 montées · top · flash"
   String libelleResultat(LigneGrimpee l) {

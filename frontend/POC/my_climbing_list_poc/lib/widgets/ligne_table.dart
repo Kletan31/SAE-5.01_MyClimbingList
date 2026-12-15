@@ -17,6 +17,8 @@ enum AffichageCase {
 class LigneTable extends StatelessWidget {
   final List<Ligne> lignes;
   final bool afficherRelais;
+  final String
+      libelleRelais; // "Relais" pour les voies, "Secteur" pour les blocs
   final bool Function(int ligneId) estSelectionnee;
   final void Function(int ligneId) onSelect;
   final AffichageCase Function(int ligneId) affichageCase;
@@ -25,6 +27,7 @@ class LigneTable extends StatelessWidget {
       {super.key,
       required this.lignes,
       required this.afficherRelais,
+      this.libelleRelais = 'Relais',
       required this.estSelectionnee,
       required this.onSelect,
       required this.affichageCase});
@@ -54,12 +57,12 @@ class LigneTable extends StatelessWidget {
         const SizedBox(width: _largeurCase), // colonne case à cocher : vide
         const Expanded(
           flex: _flexProprietes,
-          child: Center(child: Text('Propriétés', style: style)),
+          child: Center(child: Text('Style / Propriété', style: style)),
         ),
         if (afficherRelais)
-          const Expanded(
+          Expanded(
             flex: _flexRelais,
-            child: Center(child: Text('Relais', style: style)),
+            child: Center(child: Text(libelleRelais, style: style)),
           ),
         const Expanded(
           flex: _flexCotation,
@@ -110,7 +113,7 @@ class LigneTable extends StatelessWidget {
                 spacing: 4,
                 runSpacing: 4,
                 children: [
-                  for (final propriete in l.proprietes)
+                  for (final propriete in [l.style, l.propriete.nom])
                     Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 8,

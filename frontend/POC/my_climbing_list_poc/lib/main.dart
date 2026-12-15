@@ -60,30 +60,51 @@ class _MainShellState extends State<MainShell> {
   final titles = const ['Accueil', 'Contests', 'Séances', 'Projets', 'Stats'];
 
   final _navKeys = List.generate(5, (_) => GlobalKey<NavigatorState>());
+  late final _actifs = List.generate(5, (i) => ValueNotifier(i == index));
 
   late final List<Widget> _tabs = [
     TabNavigator(
         navigatorKey: _navKeys[0],
+        actif: _actifs[0],
         titre: titles[0],
         racine: const HomeScreen()),
     TabNavigator(
         navigatorKey: _navKeys[1],
+        actif: _actifs[1],
         titre: titles[1],
         racine: const ContestScreen()),
     TabNavigator(
         navigatorKey: _navKeys[2],
+        actif: _actifs[2],
         titre: titles[2],
         racine: const SeanceScreen()),
     TabNavigator(
         navigatorKey: _navKeys[3],
+        actif: _actifs[3],
         titre: titles[3],
         racine: const ProjectsScreen()),
     TabNavigator(
         navigatorKey: _navKeys[4],
+        actif: _actifs[4],
         titre: titles[4],
         racine: const AccountScreen(
             showHeader: false)), // à remplacer par StatsScreen()
   ];
+
+  @override
+  void dispose() {
+    for (final actif in _actifs) {
+      actif.dispose();
+    }
+    super.dispose();
+  }
+
+  void _afficherOnglet(int i) {
+    setState(() => index = i);
+    for (var j = 0; j < _actifs.length; j++) {
+      _actifs[j].value = j == i;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -95,7 +116,7 @@ class _MainShellState extends State<MainShell> {
         if (nav.canPop()) {
           nav.pop();
         } else if (index != 0) {
-          setState(() => index = 0);
+          _afficherOnglet(0);
         } else {
           SystemNavigator.pop();
         }
@@ -108,7 +129,7 @@ class _MainShellState extends State<MainShell> {
             if (value == index) {
               _navKeys[value].currentState?.popUntil((r) => r.isFirst);
             } else {
-              setState(() => index = value);
+              _afficherOnglet(value);
             }
           },
           destinations: const [

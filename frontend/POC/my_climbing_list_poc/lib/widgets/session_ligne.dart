@@ -75,10 +75,10 @@ class _SessionLigneTileState extends State<SessionLigneTile> {
           color: const Color(0xFFF7F7F7),
           padding: const EdgeInsets.symmetric(vertical: 6),
           child: Row(children: [
-            _Colonne('Style', TagPropriete(ligne.type)),
+            _Colonne('Style', TagPropriete(ligne.style)),
             _Colonne(
-              'Profil',
-              ProprietesTags(ligne: ligne, afficherType: false),
+              'Propriété',
+              TagPropriete(ligne.propriete.nom),
             ),
             _Colonne('Montée', Text('${grimpe.montee}',
                 style: const TextStyle(fontSize: 12))),

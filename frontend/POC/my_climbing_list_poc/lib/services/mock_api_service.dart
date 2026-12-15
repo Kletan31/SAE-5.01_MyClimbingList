@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:math';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:my_climbing_list_poc/models/classement_model.dart';
 import 'package:my_climbing_list_poc/models/contest_model.dart';
@@ -7,12 +8,16 @@ import 'package:my_climbing_list_poc/models/grimpe_model.dart';
 import 'package:my_climbing_list_poc/models/ligne_model.dart';
 import 'package:my_climbing_list_poc/models/participation_model.dart';
 import 'package:my_climbing_list_poc/models/top_contest_model.dart';
+import 'package:my_climbing_list_poc/models/plan_salle_model.dart';
+import 'package:my_climbing_list_poc/models/progression_model.dart';
+import 'package:my_climbing_list_poc/models/propriete_model.dart';
 import 'package:my_climbing_list_poc/models/salle_model.dart';
 import 'package:my_climbing_list_poc/models/seance_model.dart';
 import 'package:my_climbing_list_poc/models/suivi_model.dart';
 import 'package:my_climbing_list_poc/models/user_model.dart';
 import 'package:my_climbing_list_poc/services/api_service.dart';
 import 'package:my_climbing_list_poc/services/api_events.dart';
+import 'package:my_climbing_list_poc/services/plan_svg_parser.dart';
 
 class MockApiService implements ApiService {
   final ApiEvents _events;
@@ -92,7 +97,63 @@ class MockApiService implements ApiService {
   @override
   Future<void> deleteSalle(int id) => _remove('salles', id);
 
+  // ---------- Plans 2D ----------
+  // Copies exactes de docs/map_data/maps/ (voir assets/plans/README.md)
+  static const _dossierPlans = 'assets/plans/';
+  final Map<String, Future<PlanSalle>> _plans = {};
+
+  @override
+  Future<PlanSalle?> getPlanSalle(int salleId) async {
+    final salle = await getSalle(salleId);
+    if (salle == null) throw StateError('salles/$salleId introuvable');
+    final fichier = salle.plan;
+    if (fichier == null) return null;
+    return _plans[fichier] ??= _chargerPlan(fichier);
+  }
+
+  Future<PlanSalle> _chargerPlan(String fichier) async {
+    final String svg;
+    try {
+      svg = await rootBundle.loadString('$_dossierPlans$fichier');
+    } on FlutterError catch (e) {
+      _plans.remove(fichier); // permet un nouvel essai
+      throw StateError('Plan $fichier introuvable : ${e.message}');
+    }
+    try {
+      // parsing XML d'environ 100 ko : hors du thread UI
+      return await compute(PlanSvgParser.parser, svg);
+    } catch (_) {
+      _plans.remove(fichier);
+      rethrow;
+    }
+  }
+
+  // ---------- Progression ----------
+  @override
+  Future<List<ProgressionSalle>> getProgressions({required int userId}) async {
+    final seanceIds =
+        (await getSeances(userId: userId)).map((s) => s.idSeance).toSet();
+    final grimpes = (await getGrimpes())
+        .where((g) => seanceIds.contains(g.idSeance));
+    return ProgressionSalle.calculer(
+      lignes: await getLignes(),
+      grimpesUtilisateur: grimpes,
+    );
+  }
+
   // ---------- Lignes ----------
+  Future<Ligne> _ligneFromJson(Map<String, dynamic> json) async {
+    final proprieteId = json['propriete_id'] as int;
+    final proprieteJson = await _find('proprietes', proprieteId);
+    if (proprieteJson == null) {
+      throw StateError('proprietes/$proprieteId introuvable');
+    }
+    return Ligne.fromJson(
+      json,
+      propriete: Propriete.fromJson(proprieteJson),
+    );
+  }
+
   @override
   Future<List<Ligne>> getLignes({int? salleId, int? userId}) async {
     // Lignes grimpées par l'utilisateur : grimpe -> séance -> user
@@ -107,28 +168,26 @@ class MockApiService implements ApiService {
           .map((g) => g['id_ligne'] as int)
           .toSet();
     }
-    return (await _table('lignes'))
-        .map(Ligne.fromJson)
-        .where((l) =>
-            (salleId == null || l.salleId == salleId) &&
-            (ligneIds == null || ligneIds.contains(l.id)))
-        .toList();
+    final rows = (await _table('lignes')).where((row) =>
+        (salleId == null || row['salle_id'] == salleId) &&
+        (ligneIds == null || ligneIds.contains(row['id'] as int)));
+    return Future.wait(rows.map(_ligneFromJson));
   }
 
   @override
   Future<Ligne?> getLigne(int id) async {
     final r = await _find('lignes', id);
-    return r == null ? null : Ligne.fromJson(r);
+    return r == null ? null : _ligneFromJson(r);
   }
 
   @override
   Future<Ligne> createLigne(Ligne l) async =>
-      Ligne.fromJson(await _insert('lignes', l.toJson()));
+      _ligneFromJson(await _insert('lignes', l.toJson()));
 
   @override
   Future<Ligne> updateLigne(Ligne l) async {
     await _replace('lignes', l.id, l.toJson());
-    return l;
+    return _ligneFromJson(l.toJson());
   }
 
   @override
@@ -151,6 +210,22 @@ class MockApiService implements ApiService {
     (await _table('suivis')).removeWhere((r) =>
         r['id_utilisateur'] == s.idUtilisateur && r['id_salle'] == s.idSalle);
     _notifier('suivis');
+  }
+
+  @override
+  Future<int?> getFavori({required int userId}) async {
+    final favori = await _find('favoris', userId, idKey: 'id_utilisateur');
+    return favori?['id_salle'] as int?;
+  }
+
+  @override
+  Future<void> setFavori({required int userId, required int? salleId}) async {
+    final favoris = await _table('favoris')
+      ..removeWhere((r) => r['id_utilisateur'] == userId);
+    if (salleId != null) {
+      favoris.add({'id_utilisateur': userId, 'id_salle': salleId});
+    }
+    _notifier('favoris');
   }
 
   // ---------- Users ----------
