@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:my_climbing_list_poc/models/ligne_model.dart';
+import 'package:my_climbing_list_poc/widgets/grade_badge.dart';
 
 const double _largeurCase = 40;
 const int _flexProprietes = 3;
@@ -33,7 +34,6 @@ class LigneTable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    debugPrint('LigneTable : ${lignes.length} lignes reçues');
     return Column(children: [
       _entete(),
       Expanded(
@@ -143,10 +143,7 @@ class LigneTable extends StatelessWidget {
             ),
           Expanded(
             flex: _flexCotation,
-            child: Center(
-              // TODO: widget dédié CotationBadge (rond de couleur selon le niveau)
-              child: Text(l.cotation),
-            ),
+            child: Center(child: GradeBadge(cotation: l.cotation)),
           ),
           Expanded(
             flex: _flexCouleur,

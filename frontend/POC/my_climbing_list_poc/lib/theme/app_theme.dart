@@ -11,6 +11,11 @@ class AppTheme {
   static const Color tagBleuClair = Colors.lightBlue;
   static const Color tagDefaut = Color(0xFF333333);
 
+  static const Color couleurTop = Color(0xFFA8D63B); // flèche verte
+  static const Color couleurFlash = Color(0xFFFFA800); // éclair orange
+  static const Color fondEtiquette = Color(0xFF2E2E2E); // pastille sombre
+  static const Color fondDetails = Color(0xFFF7F7F7); // ligne dépliée
+  static const Color separateur = Color(0xFF333333);
   // Carte 2D (reprend docs/map_data/svg-style-reference.css)
   static const Color planZone = Color(0xFFE54617); // .primaryColor
   static const Color planZoneActive = Color(0xFF39529E); // .primaryColor.active
@@ -19,7 +24,7 @@ class AppTheme {
 
   static Color couleurTag(String p) {
     final v = p.toLowerCase();
-    //POC: Verifier les prorpieter de Ré (A quoi sert-il)
+    //POC: Verifier les prorpieter de Ré
     if (v.contains('rési')) return tagRouge;
     if (v.contains('conti')) return tagBleu;
     if (v.contains('bloc')) return tagViolet;
