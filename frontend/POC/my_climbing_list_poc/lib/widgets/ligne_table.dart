@@ -54,7 +54,7 @@ class LigneTable extends StatelessWidget {
         const SizedBox(width: _largeurCase), // colonne case à cocher : vide
         const Expanded(
           flex: _flexProprietes,
-          child: Center(child: Text('Propriétés', style: style)),
+          child: Center(child: Text('Style / Propriété', style: style)),
         ),
         if (afficherRelais)
           const Expanded(
@@ -110,7 +110,7 @@ class LigneTable extends StatelessWidget {
                 spacing: 4,
                 runSpacing: 4,
                 children: [
-                  for (final propriete in l.proprietes)
+                  for (final propriete in [l.style, l.propriete.nom])
                     Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 8,
