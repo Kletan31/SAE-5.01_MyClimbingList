@@ -11,6 +11,7 @@ class Ligne {
   final String type, cotation, couleur, style;
   final Propriete propriete;
   final DateTime dateCreation;
+  final bool enTete; // faisable en tête, toujours false pour un bloc
 
   Ligne(
       {required this.id,
@@ -23,7 +24,8 @@ class Ligne {
       required this.cotation,
       required this.couleur,
       required this.secteur,
-      required this.dateCreation});
+      required this.dateCreation,
+      this.enTete = false});
 
   TypeLigne? get typeLigne => TypeLigne.values.asNameMap()[type];
 
@@ -49,6 +51,7 @@ class Ligne {
         couleur: j['couleur'],
         secteur: j['secteur'],
         dateCreation: DateTime.parse(j['date_creation']),
+        enTete: j['en_tete'] ?? false,
       );
 
   Map<String, dynamic> toJson() => {
@@ -62,5 +65,6 @@ class Ligne {
         'couleur': couleur,
         'secteur': secteur,
         'date_creation': dateCreation.toIso8601String().split('T').first,
+        'en_tete': enTete,
       };
 }

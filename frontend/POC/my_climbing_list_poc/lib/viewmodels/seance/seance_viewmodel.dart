@@ -123,8 +123,4 @@ class SalleViewModel extends ChangeNotifier {
     salles = salles.where((s) => s.id != id).toList();
     notifyListeners();
   }
-
-  void afficherStats(int salleId) {
-    print("Affichage stats $salleId");
-  }
 }

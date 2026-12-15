@@ -11,6 +11,7 @@ import '../../widgets/salle_image.dart';
 import '../../widgets/tab_navigator.dart';
 import 'favori.dart';
 import 'seance_detail_screen.dart';
+import 'stats_salle_screen.dart';
 
 class SeanceScreen extends StatelessWidget {
   const SeanceScreen({super.key});
@@ -182,7 +183,12 @@ class _Infos extends StatelessWidget {
             _IconeCompacte(
               icone: Icons.bar_chart,
               taille: 24,
-              onPressed: () => vm.afficherStats(salle.id),
+              tooltip: 'Statistiques de la salle',
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => StatsSalleScreen(salle: salle),
+                ),
+              ),
             ),
           ],
         ),

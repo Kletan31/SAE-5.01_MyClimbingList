@@ -6,6 +6,7 @@ class TagOuverture extends StatelessWidget {
   final String? couleurBordure;
   final double tailleTexte;
   final double radius;
+  final TextStyle? styleTexte; // complète le style par défaut (gras, italique…)
   final bool fond; // permet d'afficher ou non la couleur de fond
 
   const TagOuverture(
@@ -14,6 +15,7 @@ class TagOuverture extends StatelessWidget {
       this.couleurBordure,
       this.tailleTexte = 12,
       this.radius = 5,
+      this.styleTexte,
       this.fond = true});
       
 
@@ -39,7 +41,9 @@ class TagOuverture extends StatelessWidget {
       ),
       child: Text(
         valeur,
-        style: TextStyle(fontSize: tailleTexte, color: fond ? Colors.white : bordure),
+        textAlign: TextAlign.center,
+        style: TextStyle(fontSize: tailleTexte, color: fond ? Colors.white : bordure)
+            .merge(styleTexte),
       ),
     );
   }
