@@ -9,6 +9,7 @@ class Contest {
   final DateTime? dateDebut, dateFin; // null = contest permanent
   final String? cotationMin, cotationMax; // permanent : lignes concernées
   final List<int> idLignes; // événement : lignes choisies
+  final bool payant; // payant : inscription validée par le staff
 
   Contest({
     required this.id,
@@ -21,6 +22,7 @@ class Contest {
     this.cotationMin,
     this.cotationMax,
     this.idLignes = const [],
+    this.payant = false,
   });
 
   // Le statut n'est pas stocké : il se déduit des dates (jamais périmé)
@@ -50,6 +52,7 @@ class Contest {
         cotationMin: j['cotation_min'],
         cotationMax: j['cotation_max'],
         idLignes: List<int>.from(j['id_lignes'] ?? const []),
+        payant: j['payant'] ?? false,
       );
 
   Map<String, dynamic> toJson() => {
@@ -63,5 +66,6 @@ class Contest {
         'cotation_min': cotationMin,
         'cotation_max': cotationMax,
         'id_lignes': idLignes,
+        'payant': payant,
       };
 }
