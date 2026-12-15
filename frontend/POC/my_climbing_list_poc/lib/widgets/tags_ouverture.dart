@@ -3,33 +3,43 @@ import 'package:flutter/material.dart';
 class TagOuverture extends StatelessWidget {
   final String valeur;
   final String couleur;
+  final String? couleurBordure;
   final double tailleTexte;
   final double radius;
+  final bool fond; // permet d'afficher ou non la couleur de fond
 
   const TagOuverture(
       {required this.valeur,
       this.couleur = "#323232",
+      this.couleurBordure,
       this.tailleTexte = 12,
-      this.radius = 5});
+      this.radius = 5,
+      this.fond = true});
+      
+
+  Color _depuisHex(String valeurHex) {
+    final hex = valeurHex.replaceFirst('#', '');
+    return Color(int.parse(hex.length == 6 ? 'FF$hex' : hex, radix: 16));
+  }
 
   @override
   Widget build(BuildContext context) {
-    final hex = couleur.replaceFirst('#', '');
-    final couleurFond = Color(
-      int.parse(hex.length == 6 ? 'FF$hex' : hex, radix: 16),
-    );
+    final couleurFond = _depuisHex(couleur);
+    final bordure = _depuisHex(couleurBordure ?? couleur);
     final tailleTexte = this.tailleTexte;
-    final raidus = this.radius;
+    final radius = this.radius;
+    final fond = this.fond;
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 1),
       decoration: BoxDecoration(
-        color: couleurFond,
+        color: fond ? couleurFond : null,
+        border: Border.all(color: bordure),
         borderRadius: BorderRadius.circular(radius),
       ),
       child: Text(
         valeur,
-        style: TextStyle(fontSize: tailleTexte, color: Colors.white),
+        style: TextStyle(fontSize: tailleTexte, color: fond ? Colors.white : bordure),
       ),
     );
   }
