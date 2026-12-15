@@ -1,3 +1,4 @@
+import 'package:my_climbing_list_poc/models/plan_salle_model.dart';
 import 'package:my_climbing_list_poc/models/propriete_model.dart';
 
 enum TypeLigne { voie, bloc }
@@ -10,6 +11,7 @@ class Ligne {
   final String type, cotation, couleur, style;
   final Propriete propriete;
   final DateTime dateCreation;
+  final bool enTete; // faisable en tête, toujours false pour un bloc
 
   Ligne(
       {required this.id,
@@ -22,7 +24,18 @@ class Ligne {
       required this.cotation,
       required this.couleur,
       required this.secteur,
-      required this.dateCreation});
+      required this.dateCreation,
+      this.enTete = false});
+
+  TypeLigne? get typeLigne => TypeLigne.values.asNameMap()[type];
+
+  /// Identifiant de la zone du plan 2D ("R7" pour une voie au relais 7,
+  /// "S7" pour un bloc du secteur 7), null si l'ouverture n'est pas placée.
+  String? get zoneId {
+    final t = typeLigne;
+    final r = relais;
+    return t == null || r == null ? null : ZonePlan.idPour(t, r);
+  }
 
   factory Ligne.fromJson(Map<String, dynamic> j,
           {required Propriete propriete}) =>
@@ -38,6 +51,7 @@ class Ligne {
         couleur: j['couleur'],
         secteur: j['secteur'],
         dateCreation: DateTime.parse(j['date_creation']),
+        enTete: j['en_tete'] ?? false,
       );
 
   Map<String, dynamic> toJson() => {
@@ -51,5 +65,6 @@ class Ligne {
         'couleur': couleur,
         'secteur': secteur,
         'date_creation': dateCreation.toIso8601String().split('T').first,
+        'en_tete': enTete,
       };
 }

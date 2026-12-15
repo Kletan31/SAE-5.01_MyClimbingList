@@ -4,7 +4,12 @@ import '../screens/profile/profile_screen.dart';
 
 class AppHeader extends StatelessWidget implements PreferredSizeWidget {
   final String title;
-  const AppHeader({super.key, required this.title});
+
+  /// Libellé du bouton retour affiché à gauche ; null garde le comportement
+  /// par défaut de l'AppBar.
+  final String? retour;
+
+  const AppHeader({super.key, required this.title, this.retour});
 
   @override
   Size get preferredSize => const Size.fromHeight(kToolbarHeight);
@@ -15,6 +20,14 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
 
     return AppBar(
       centerTitle: true,
+      leadingWidth: retour == null ? null : 100,
+      leading: retour == null
+          ? null
+          : TextButton.icon(
+              onPressed: () => Navigator.of(context).maybePop(),
+              icon: const Icon(Icons.arrow_back),
+              label: Text(retour!),
+            ),
       title: Transform(
         alignment: Alignment.center,
         transform: Matrix4.skewX(-0.3),

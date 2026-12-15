@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Carte interactive 2D du topo</title>
+  <style>
+    @page { size: A4; margin: 18mm 16mm 18mm 16mm; }
+    body { font-family: Liberation Sans, Arial, sans-serif; color: #202124; font-size: 10.5pt; line-height: 1.42; }
+    h1 { color: #39529e; font-size: 25pt; margin: 0 0 6pt; }
+    h2 { color: #39529e; font-size: 16pt; border-bottom: 1px solid #d5d9e8; padding-bottom: 3pt; margin-top: 20pt; }
+    h3 { color: #e54617; font-size: 12.5pt; margin-bottom: 3pt; }
+    p { margin: 5pt 0 8pt; }
+    code { font-family: Liberation Mono, monospace; font-size: 8.5pt; color: #333; }
+    pre { background: #f3f5f9; border-left: 3px solid #39529e; padding: 8pt; white-space: pre-wrap; font-size: 8.5pt; }
+    table { border-collapse: collapse; width: 100%; margin: 7pt 0 10pt; }
+    th { background: #39529e; color: white; text-align: left; }
+    th, td { border: 1px solid #cfd4df; padding: 5pt; vertical-align: top; }
+    tr:nth-child(even) td { background: #f7f8fb; }
+    .cover { min-height: 235mm; display: flex; flex-direction: column; justify-content: center; }
+    .subtitle { color: #555; font-size: 13pt; }
+    .meta { margin-top: 35pt; color: #666; }
+    .note { background: #fff5ed; border-left: 3px solid #e54617; padding: 7pt 9pt; }
+    .ok { background: #eff7e4; border-left: 3px solid #95c11f; padding: 7pt 9pt; }
+    .small { font-size: 8.5pt; color: #555; }
+    .page-break { page-break-before: always; }
+    ul { margin-top: 3pt; }
+    li { margin: 2pt 0; }
+  </style>
+</head>
+<body>
+  <section class="cover">
+    <h1>Carte interactive 2D du topo</h1>
+    <p class="subtitle">Documentation technique de l’affichage des plans de salles dans My Climbing List</p>
+    <p>Ce document décrit l’implémentation telle qu’elle existe dans le projet : responsabilités serveur, structure HTML, chargement des plans SVG, zoom tactile, sélection des relais/secteurs et synchronisation avec les ouvertures affichées.</p>
+    <p class="meta"><strong>Périmètre :</strong> application Django, module <code>core/guidebook</code><br>
+    <strong>Fonctionnalité :</strong> bascule liste / plan et interaction avec un plan 2D de salle d’escalade<br>
+    <strong>Référence :</strong> inspection du code et des SVG présents dans le dépôt</p>
+  </section>
+
+  <h2>1. Résumé fonctionnel</h2>
+  <p>Le « plan » n’est pas une carte géographique (il n’y a ni coordonnées GPS, ni tuiles, ni Leaflet). C’est un dessin vectoriel SVG représentant le plan intérieur d’une salle. Chaque salle possède son fichier statique, sélectionné par son identifiant numérique. Le plan contient des groupes SVG représentant les zones de voies et de blocs :</p>
+  <ul>
+    <li><code>R7</code>, <code>R14</code>, etc. : relais ou zones de voies ;</li>
+    <li><code>S7</code>, <code>S15</code>, etc. : secteurs de blocs ;</li>
+    <li><code>voie</code> et <code>bloc</code> : groupes racines qui regroupent ces zones.</li>
+  </ul>
+  <p>L’utilisateur peut afficher simultanément une partie du plan et la liste filtrée correspondante. Un clic sur une zone active son cercle et ne laisse visibles que les ouvertures attachées à ce relais ou secteur.</p>
+
+  <h2>2. Fichiers concernés</h2>
+  <table>
+    <tr><th>Couche</th><th>Fichier(s)</th><th>Responsabilité</th></tr>
+    <tr><td>Routage</td><td><code>app/src/applications/core/urls.py</code></td><td>Expose <code>/core/guidebook/</code> via le nom <code>core:guidebook</code>.</td></tr>
+    <tr><td>Serveur</td><td><code>app/src/applications/core/views/guidebook.py</code></td><td>Lit les paramètres GET/POST, récupère la salle et les ouvertures, puis rend le template.</td></tr>
+    <tr><td>Entrée depuis les salles</td><td><code>app/src/applications/core/views/salle_list.py</code></td><td>Redirige une salle favorite directement vers le topo avec <code>map_display=True</code>.</td></tr>
+    <tr><td>Template principal</td><td><code>app/src/applications/core/templates/core/guidebook/main.html</code></td><td>Déclare les feuilles de style, la meta <code>salle_id</code>, les onglets et la bascule plan/liste.</td></tr>
+    <tr><td>Conteneur du plan</td><td><code>app/src/applications/core/templates/core/guidebook/map.html</code></td><td>Fournit <code>#map-pinch-zoom-container</code> et <code>#map</code>.</td></tr>
+    <tr><td>Assemblage JavaScript</td><td><code>app/src/applications/core/templates/core/guidebook/script.html</code></td><td>Charge les scripts globaux et initialise les modules au <code>DOMContentLoaded</code>.</td></tr>
+    <tr><td>Interaction plan</td><td><code>static/core/js/guidebook/map/</code></td><td>Chargement SVG, zoom, suppression des zones vides et clic sur les zones.</td></tr>
+    <tr><td>Coordination topo</td><td><code>static/core/js/guidebook/main/</code> et <code>static/core/js/guidebook/utils/</code></td><td>Bascule plan/liste, onglets voie/bloc, activation des zones et filtrage des lignes.</td></tr>
+    <tr><td>Présentation</td><td><code>static/core/css/guidebook/main.css</code>, <code>map.css</code>, <code>svg.css</code></td><td>Répartition verticale, conteneur de zoom et classes SVG.</td></tr>
+    <tr><td>Données graphiques</td><td><code>static/core/media/map/*.svg</code></td><td>Un plan SVG par salle, par exemple <code>3.svg</code>, <code>14.svg</code> ou <code>100.svg</code>.</td></tr>
+  </table>
+
+  <h2>3. Préparation côté serveur</h2>
+  <p>La requête arrive dans <code>guidebook_view</code>. En GET, la vue convertit <code>map_display</code> et <code>bloc</code> en booléens, valide la salle avec <code>get_object_or_404(Salle, id=salle_id)</code>, puis récupère les ouvertures voie/bloc et les états utilisateur (réussies, récentes, projets). Le contexte contient notamment <code>salle_id</code>, <code>voies_ouvertures</code>, <code>blocs_ouvertures</code> et <code>hide_cotation</code>.</p>
+  <p>Le template ne reçoit pas le SVG depuis la base : il reçoit uniquement l’identifiant de salle. Celui-ci est placé dans :</p>
+  <pre>&lt;meta name="salle_id" content="{{ salle_id }}"&gt;</pre>
+  <p>Le client reconstruit ensuite le chemin statique <code>/static/core/media/map/&lt;salle_id&gt;.svg</code>. Cette séparation permet de garder les plans comme ressources graphiques versionnées, tout en générant les lignes du topo depuis les données Django.</p>
+
+  <h2>4. Construction de l’interface</h2>
+  <h3>4.1. Deux axes de navigation</h3>
+  <p><strong>Voie / Bloc</strong> est le premier axe. Les onglets sont créés seulement si le type possède des ouvertures. <code>tabSwitcher.js</code> masque ou affiche l’en-tête, la table et le plan correspondant, met à jour <code>#bloc-input</code> et restaure éventuellement la position de défilement.</p>
+  <p><strong>Plan / Liste</strong> est le second axe. <code>#map-guidebook</code> contient le plan ; <code>#list-guidebook</code> contient le tableau inclus depuis <code>list.html</code>. L’icône <code>fa-map</code> permet d’aller au plan et <code>fa-list-ul</code> de revenir à la liste.</p>
+  <h3>4.2. Correspondance entre tableau et SVG</h3>
+  <p>Dans <code>list.html</code>, la cellule « Relais » reçoit un identifiant dérivé de la discipline :</p>
+  <pre>Voies : id="R{{ ouverture.relais }}"
+Blocs : id="S{{ ouverture.relais }}"</pre>
+  <p>Les SVG suivent exactement cette convention. Un groupe graphique <code>&lt;g id="R..."> ... &lt;circle ...&gt;</code> ou <code>&lt;g id="S..."> ... &lt;circle ...&gt;</code> devient donc la clé de jointure entre une zone dessinée et les lignes du tableau.</p>
+
+  <h2>5. Cycle d’initialisation du plan</h2>
+  <ol>
+    <li><code>script.html</code> expose le constructeur <code>PinchZoom</code> sur <code>window</code> et appelle <code>toggleGuidebookType()</code>.</li>
+    <li>Si <code>map_display=true</code> est présent dès le chargement, <code>toggleGuidebookType.js</code> initialise immédiatement la carte. Sinon, l’initialisation est différée au premier clic sur l’icône.</li>
+    <li><code>fetchSvg.js</code> lit la meta <code>salle_id</code>, fait un <code>fetch</code> du SVG, le parse avec <code>DOMParser</code> et ajoute son élément racine dans <code>#map</code>.</li>
+    <li><code>PinchZoom.js</code> crée l’interaction de déplacement et de pincement sur <code>#map</code>, avec <code>minZoom: 0.5</code>, <code>maxZoom: 10</code> et déplacement autorisé même sans zoom.</li>
+    <li><code>hideEmptyRelais.js</code> parcourt les lignes des deux tables, construit l’ensemble des identifiants utiles, supprime les groupes SVG sans ouverture et masque ceux de l’autre discipline.</li>
+    <li><code>relaisLogic.js</code> ajoute un clic à chaque cercle restant, initialise la dernière zone sélectionnée et connecte les clics à <code>activateElementAndUpdateRows</code>.</li>
+  </ol>
+  <pre>DOMContentLoaded
+  └─ toggleGuidebookType
+      └─ initializeMap
+          ├─ fetchSVG → DOMParser → #map
+          ├─ initializePinchZoom
+          ├─ hideEmptyRelais
+          └─ relaisLogic</pre>
+
+  <h2>6. Interaction et synchronisation</h2>
+  <h3>6.1. Clic sur une zone</h3>
+  <p>Le gestionnaire installé par <code>relaisLogic.js</code> agit sur le parent du cercle, donc sur le groupe <code>R…</code> ou <code>S…</code>. Il réinitialise tous les cercles, agrandit le cercle sélectionné de <code>r=10</code> à <code>r=12</code>, lui ajoute <code>active</code>, puis masque toutes les lignes dont l’identifiant de cellule ne correspond pas à l’identifiant du groupe.</p>
+  <h3>6.2. Persistance de la sélection</h3>
+  <p>La sélection est conservée dans <code>sessionStorage</code> sous <code>active-relais</code> pour les voies et <code>active-secteur</code> pour les blocs. Au changement d’onglet ou au retour en mode plan, la zone correspondante est réactivée.</p>
+  <h3>6.3. Bascule d’affichage</h3>
+  <p>La bascule ajoute/enlève <code>d-none</code> sur les deux sous-pages et ajuste <code>map-display</code> sur les en-têtes, cellules et lignes. L’état est aussi écrit dans l’input caché <code>#map-input</code> puis dans l’URL via <code>history.pushState</code>, ce qui permet de recharger la page dans le même mode.</p>
+  <h3>6.4. Défilement</h3>
+  <p>En mode liste, <code>scrollPosition.js</code> mémorise séparément <code>scrollVoiePosition</code> et <code>scrollBlocPosition</code>. Un clic sur un relais remet le tableau au début afin que les ouvertures liées soient immédiatement visibles.</p>
+
+  <h2>7. Mise en page</h2>
+  <ul>
+    <li><code>main.css</code> réserve 60 % de la hauteur au plan et 40 % à la liste lorsque les deux sont visibles ; le plan occupe toute la hauteur lorsqu’il est seul.</li>
+    <li><code>map.css</code> force le conteneur généré par PinchZoom à occuper toute la largeur et la hauteur disponibles.</li>
+    <li><code>svg.css</code> définit les classes graphiques du dessin : couleur primaire orange, état actif bleu, fonds gris/blanc/vert, épaisseurs de traits et styles pointillés.</li>
+    <li>Le SVG conserve son <code>viewBox</code> et ses coordonnées internes : le zoom transforme visuellement le dessin sans recalcul de coordonnées côté application.</li>
+  </ul>
+
+  <h2>8. Flux complet utilisateur</h2>
+  <pre>Liste des salles
+  → /core/guidebook/?salle_id=3&amp;map_display=True
+  → guidebook_view prépare les ouvertures
+  → main.html rend le tableau et le conteneur #map
+  → fetch /static/core/media/map/3.svg
+  → le SVG est injecté dans #map
+  → les zones inutiles sont retirées
+  → l’utilisateur zoome, déplace et clique une zone
+  → R/S sélectionné ↔ cellule du tableau
+  → seules les ouvertures de cette zone restent visibles
+  → POST « Ajouter ma séance » conserve routes_order, salle_id, bloc et map_display</pre>
+
+  <h2>9. Points d’attention pour la maintenance</h2>
+  <div class="note"><strong>Convention contractuelle :</strong> toute nouvelle salle doit disposer d’un fichier <code>static/core/media/map/&lt;id&gt;.svg</code> et ses groupes doivent employer les mêmes préfixes <code>R</code>/<code>S</code> que les cellules générées par <code>list.html</code>. Une divergence rendrait la zone non sélectionnable ou supprimerait visuellement une partie du plan.</div>
+  <ul>
+    <li>Lorsqu’un plan est modifié, vérifier l’existence d’un cercle dans chaque groupe interactif et la présence de l’identifiant du groupe.</li>
+    <li>Lorsqu’une nouvelle discipline est ajoutée, revoir les préfixes, les sélecteurs <code>#voie</code>/<code>#bloc</code> et la logique de masquage.</li>
+    <li>Tester les trois états : liste initiale, plan initial (<code>map_display=true</code>) et bascule après sélection d’un relais.</li>
+    <li>Tester les salles sans voies, sans blocs et la salle spéciale Albi, dont le plan possède un élément d’étage <code>#etage</code>.</li>
+    <li>Les erreurs de chargement SVG sont envoyées à <code>console.error</code> par <code>fetchSvg.js</code> ; en production, une vérification d’existence de la ressource et un état visuel d’erreur pourraient améliorer le diagnostic utilisateur.</li>
+  </ul>
+
+  <h2>10. Synthèse</h2>
+  <div class="ok">L’affichage repose sur une jointure simple et robuste entre données Django et dessin SVG : le serveur décrit les ouvertures, le SVG décrit leur position, et les identifiants <code>R…</code>/<code>S…</code> font le lien. Le navigateur ne calcule pas de géométrie de carte ; il charge un plan vectoriel, applique un zoom/pan et pilote la visibilité des éléments déjà rendus.</div>
+  <p class="small">Fichiers de référence principaux : <code>views/guidebook.py</code>, <code>templates/core/guidebook/main.html</code>, <code>templates/core/guidebook/script.html</code>, <code>static/core/js/guidebook/main/toggleGuidebookType.js</code>, <code>static/core/js/guidebook/map/fetchSvg.js</code>, <code>relaisLogic.js</code>, <code>hideEmptyRelais.js</code> et <code>static/core/media/map/*.svg</code>.</p>
+</body>
+</html>

@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:my_climbing_list_poc/models/grimpe_model.dart';
 import 'package:my_climbing_list_poc/models/ligne_model.dart';
+import 'package:my_climbing_list_poc/models/plan_salle_model.dart';
 import 'package:my_climbing_list_poc/models/salle_model.dart';
 import 'package:my_climbing_list_poc/services/api_service.dart';
 import 'package:my_climbing_list_poc/widgets/ligne_table.dart';
+
+// POC : pas d'authentification, on prend l'utilisateur 1
+const int _userId = 1;
 
 class SeanceDetailViewModel extends ChangeNotifier {
   final ApiService _api;
@@ -12,10 +16,16 @@ class SeanceDetailViewModel extends ChangeNotifier {
 
   bool chargement = true;
   String? erreur;
-  Salle? salle; // pour le nom dans le header
+  Salle? salle;
   TypeLigne type = TypeLigne.voie;
   bool vueCarte = true;
-  String? secteur;
+  bool favori = false;
+
+  PlanSalle? plan;
+  String? erreurPlan;
+  final Map<TypeLigne, String> _zoneActive = {};
+  final Map<TypeLigne, List<ZonePlan>> _zonesVisibles = {};
+  final Map<TypeLigne, List<Ligne>> _lignesHorsPlan = {};
   final Set<int> _selection = {}; // id des lignes sélectionnées
 
   bool estSelectionnee(int ligneId) => _selection.contains(ligneId);
@@ -29,27 +39,75 @@ class SeanceDetailViewModel extends ChangeNotifier {
   List<Ligne> get lignesSelectionnees =>
       _lignes.where((l) => _selection.contains(l.id)).toList();
 
-  // Vue liste : toute la salle, filtrée voie/bloc
   List<Ligne> get lignesFiltrees =>
       _lignes.where((l) => l.type == type.name).toList();
 
-  // Secteurs présents pour le type sélectionné
-  List<String> get secteursDisponibles =>
-      lignesFiltrees.map((l) => l.secteur).whereType<String>().toSet().toList();
+  List<ZonePlan> get zonesVisibles => _zonesVisibles[type] ?? const [];
 
-  List<Ligne> get lignesDuSecteur =>
-      lignesFiltrees.where((l) => l.secteur == secteur).toList();
+  List<Ligne> get lignesHorsPlan => _lignesHorsPlan[type] ?? const [];
+
+  String? get zoneActive => _zoneActive[type];
+
+  List<Ligne> get lignesDeLaZone {
+    if (plan == null) return lignesFiltrees;
+    final zone = zoneActive;
+    if (zone == null) return const [];
+    return lignesFiltrees.where((l) => l.zoneId == zone).toList();
+  }
 
   bool estFaite(int ligneId) => _fait.contains(ligneId);
 
-  void _initSecteur() {
-    final dispo = secteursDisponibles;
-    secteur = dispo.isEmpty ? null : dispo.first;
+  void _indexerZones() {
+    _zonesVisibles.clear();
+    _lignesHorsPlan.clear();
+    final p = plan;
+    if (p == null) return;
+    for (final t in TypeLigne.values) {
+      final lignes = _lignes.where((l) => l.type == t.name);
+      final idsPlan = p.zonesDe(t).map((z) => z.id).toSet();
+      final idsUtilises = lignes.map((l) => l.zoneId).toSet();
+      _zonesVisibles[t] = p
+          .zonesDe(t)
+          .where((z) => idsUtilises.contains(z.id))
+          .toList()
+        ..sort((a, b) => a.numero.compareTo(b.numero));
+      _lignesHorsPlan[t] =
+          lignes.where((l) => !idsPlan.contains(l.zoneId)).toList();
+      if (_lignesHorsPlan[t]!.isNotEmpty) {
+        debugPrint('Plan salle $salleId : ${_lignesHorsPlan[t]!.length} '
+            '${t.name}(s) sans zone sur le plan '
+            '(ids ${_lignesHorsPlan[t]!.map((l) => l.id).join(', ')})');
+      }
+    }
   }
 
-  Future<void> charger({int userId = 1}) async {
+  void _initZone(TypeLigne t) {
+    final zones = _zonesVisibles[t] ?? const <ZonePlan>[];
+    if (zones.any((z) => z.id == _zoneActive[t])) return;
+    if (zones.isEmpty) {
+      _zoneActive.remove(t);
+    } else {
+      _zoneActive[t] = zones.first.id;
+    }
+  }
+
+  void choisirZone(String zoneId) {
+    if (!zonesVisibles.any((z) => z.id == zoneId)) {
+      debugPrint('choisirZone : $zoneId absente du plan pour ${type.name}');
+      return;
+    }
+    if (_zoneActive[type] == zoneId) return;
+    _zoneActive[type] = zoneId;
+    notifyListeners();
+  }
+
+  Future<void> charger({int userId = _userId}) async {
     try {
       salle = await _api.getSalle(salleId);
+      // Sans favori connu, la page reste utilisable
+      favori = await _api
+          .getFavori(userId: userId)
+          .then((id) => id == salleId, onError: (_) => false);
       _lignes = await _api.getLignes(salleId: salleId);
 
       final seances = await _api.getSeances(userId: userId);
@@ -63,7 +121,7 @@ class SeanceDetailViewModel extends ChangeNotifier {
         _grimpesParLigne.putIfAbsent(grimpe.idLigne, () => []).add(grimpe);
       }
 
-      _initSecteur();
+      await _chargerPlan();
     } catch (e) {
       erreur = e.toString();
     }
@@ -72,9 +130,22 @@ class SeanceDetailViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> _chargerPlan() async {
+    try {
+      plan = await _api.getPlanSalle(salleId);
+      erreurPlan = null;
+    } catch (e) {
+      plan = null;
+      erreurPlan = e.toString();
+      debugPrint('Plan salle $salleId : $e');
+    }
+    _indexerZones();
+    TypeLigne.values.forEach(_initZone);
+  }
+
   void changerType(TypeLigne t) {
     type = t;
-    _initSecteur();
+    _initZone(t);
     notifyListeners();
   }
 
@@ -83,9 +154,17 @@ class SeanceDetailViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  void choisirSecteur(String s) {
-    secteur = s;
+  /// Même comportement que l'étoile de la liste des salles.
+  Future<void> basculerFavori() async {
+    favori = !favori;
     notifyListeners();
+    try {
+      await _api.setFavori(userId: _userId, salleId: favori ? salleId : null);
+    } catch (e) {
+      favori = !favori;
+      notifyListeners();
+      rethrow;
+    }
   }
 
   Future<void> basculerFait(int ligneId) async {
