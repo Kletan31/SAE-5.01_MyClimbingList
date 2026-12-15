@@ -14,7 +14,7 @@ class CarnetScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: const AppHeader(title: 'Carnet', retour: true),
+        appBar: const AppHeader(title: 'Carnet'),
         body: ChangeNotifierProvider(
           create: (context) => CarnetViewModel(
             context.read<ApiService>(),

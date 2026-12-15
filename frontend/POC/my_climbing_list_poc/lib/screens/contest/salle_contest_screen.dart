@@ -25,7 +25,7 @@ class SalleContestScreen extends StatelessWidget {
           context.read<ApiEvents>(),
         )..charger(),
         child: Scaffold(
-          appBar: AppHeader(title: salle.nom, retour: true),
+          appBar: AppHeader(title: salle.nom),
           body: _SalleView(salle: salle),
         ),
       );

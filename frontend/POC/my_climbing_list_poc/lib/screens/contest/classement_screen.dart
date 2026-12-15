@@ -21,7 +21,7 @@ class ClassementScreen extends StatelessWidget {
           ContestRepository(context.read<ApiService>()),
         )..charger(),
         child: const Scaffold(
-          appBar: AppHeader(title: 'Alti Ligue', retour: true),
+          appBar: AppHeader(title: 'Alti Ligue'),
           body: _ClassementView(),
         ),
       );

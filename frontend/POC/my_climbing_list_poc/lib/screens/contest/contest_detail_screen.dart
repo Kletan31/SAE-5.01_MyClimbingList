@@ -31,7 +31,7 @@ class ContestDetailScreen extends StatelessWidget {
           salle: salle,
         )..charger(),
         child: const Scaffold(
-          appBar: AppHeader(title: 'Contests', retour: true),
+          appBar: AppHeader(title: 'Contests'),
           body: _ContestDetailView(),
         ),
       );

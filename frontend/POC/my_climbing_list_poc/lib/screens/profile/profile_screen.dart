@@ -37,7 +37,7 @@ class _AccountView extends StatelessWidget {
 
     return Scaffold(
       appBar:
-          const AppHeader(title: 'Profil', retour: true, boutonProfil: false),
+          const AppHeader(title: 'Profil', boutonProfil: false),
       body: vm.chargement
           ? const Center(child: CircularProgressIndicator())
           : vm.erreur != null
