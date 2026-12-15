@@ -5,6 +5,7 @@ enum Ressource {
   lignes,
   users,
   suivis,
+  favoris,
   contests,
   participations,
   tops,
