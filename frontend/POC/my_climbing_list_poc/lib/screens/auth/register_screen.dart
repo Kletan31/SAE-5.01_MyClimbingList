@@ -7,6 +7,9 @@ import 'package:my_climbing_list_poc/widgets/auth/bouton_auth.dart';
 import 'package:my_climbing_list_poc/widgets/auth/champ_auth.dart';
 import 'package:my_climbing_list_poc/widgets/auth/lien_auth.dart';
 
+//TODO : ajouter vérification mot de passe égal dans les deux champs
+// + notification mdp incorrect
+
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
 
