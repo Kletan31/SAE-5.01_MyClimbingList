@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:my_climbing_list_poc/screens/auth/login_screen.dart';
 import 'package:my_climbing_list_poc/services/api_events.dart';
 import 'package:my_climbing_list_poc/services/api_service.dart';
 import 'package:my_climbing_list_poc/services/mock_api_service.dart';
@@ -42,7 +43,8 @@ class MyClimbingListApp extends StatelessWidget {
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
       themeMode: ThemeMode.system,
-      home: const MainShell(),
+      // TODO(auth): ouvrir directement MainShell si un jeton valide est stocké.
+      home: const LoginScreen(),
     );
   }
 }
