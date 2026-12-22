@@ -2,9 +2,12 @@ import 'dart:convert';
 import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:my_climbing_list_poc/models/classement_model.dart';
 import 'package:my_climbing_list_poc/models/contest_model.dart';
 import 'package:my_climbing_list_poc/models/grimpe_model.dart';
 import 'package:my_climbing_list_poc/models/ligne_model.dart';
+import 'package:my_climbing_list_poc/models/participation_model.dart';
+import 'package:my_climbing_list_poc/models/top_contest_model.dart';
 import 'package:my_climbing_list_poc/models/plan_salle_model.dart';
 import 'package:my_climbing_list_poc/models/progression_model.dart';
 import 'package:my_climbing_list_poc/models/propriete_model.dart';
@@ -272,6 +275,60 @@ class MockApiService implements ApiService {
 
   @override
   Future<void> deleteContest(int id) => _remove('contests', id);
+
+  // ---------- Participations / tops ----------
+  bool _du(Map<String, dynamic> r, int contestId, int salleId) =>
+      r['id_contest'] == contestId && r['id_salle'] == salleId;
+
+  @override
+  Future<List<Participation>> getParticipations(
+          int contestId, int salleId) async =>
+      (await _table('participations'))
+          .where((r) => _du(r, contestId, salleId))
+          .map(Participation.fromJson)
+          .toList();
+
+  // Une seule inscription par grimpeur, contest et salle
+  @override
+  Future<Participation> createParticipation(Participation p) async {
+    final rows = await _table('participations');
+    rows.removeWhere(
+        (r) => _du(r, p.idContest, p.idSalle) && r['id_user'] == p.idUser);
+    rows.add(p.toJson());
+    _notifier('participations');
+    return p;
+  }
+
+  @override
+  Future<List<TopContest>> getTops(int contestId, int salleId) async =>
+      (await _table('tops'))
+          .where((r) => _du(r, contestId, salleId))
+          .map(TopContest.fromJson)
+          .toList();
+
+  @override
+  Future<void> addTop(TopContest t) async {
+    await removeTop(t); // pas de doublon
+    (await _table('tops')).add(t.toJson());
+    _notifier('tops');
+  }
+
+  @override
+  Future<void> removeTop(TopContest t) async {
+    (await _table('tops')).removeWhere((r) =>
+        _du(r, t.idContest, t.idSalle) &&
+        r['id_user'] == t.idUser &&
+        r['id_ligne'] == t.idLigne);
+    _notifier('tops');
+  }
+
+  @override
+  Future<List<Classement>> getClassement(TypeLigne type) async =>
+      (await _table('classements'))
+          .map(Classement.fromJson)
+          .where((c) => c.type == type)
+          .toList()
+        ..sort((a, b) => a.rang.compareTo(b.rang));
 
   // ---------- Séances ----------
   @override
