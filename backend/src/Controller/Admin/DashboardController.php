@@ -43,6 +43,7 @@ class DashboardController extends AbstractDashboardController
         yield MenuItem::section('Salles');
         yield MenuItem::linkTo(SalleCrudController::class, 'Salles', 'fas fa-building');
         yield MenuItem::linkTo(OuvertureCrudController::class, 'Ouvertures', 'fas fa-route');
+        yield MenuItem::linkTo(ProprieteCrudController::class, 'Propriétés', 'fas fa-tags');
 
         yield MenuItem::section('Grimpeurs');
         yield MenuItem::linkTo(UtilisateurCrudController::class, 'Utilisateurs', 'fas fa-users');

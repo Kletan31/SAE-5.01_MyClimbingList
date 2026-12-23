@@ -37,6 +37,10 @@ class OuvertureCrudController extends AbstractCrudController
             AssociationField::new('salle'),
             ChoiceField::new('type'),
             TextField::new('cotation'),
+            AssociationField::new('propriete', 'Propriété'),
+            TextField::new('style')->hideOnIndex(),
+            TextField::new('nom')->hideOnIndex(),
+            TextField::new('ouvreur')->hideOnIndex(),
             TextField::new('couleur')->hideOnIndex(),
             TextField::new('couleurHex', 'Couleur (hex)')->hideOnIndex(),
             IntegerField::new('relais')->hideOnIndex(),
@@ -45,8 +49,9 @@ class OuvertureCrudController extends AbstractCrudController
                 ->setHelp('Ignoré pour un bloc (toujours non).'),
             ChoiceField::new('statut'),
             DateField::new('dateCreation', "Date d'ouverture"),
-            DateField::new('dateDemontage', 'Date de démontage')->hideOnIndex(),
-            //! "proprietes" volontairement absent (vu que c'est un champ provisoire)
+            DateField::new('dateDemontage', 'Date de démontage')
+                ->hideOnIndex()
+                ->setHelp('Renseignée automatiquement au passage en "démonté".'),
         ];
     }
 }

@@ -51,22 +51,40 @@ class Ouverture
     #[ORM\Column(options: ['default' => false])]
     private bool $enTete = false;
 
-    //! Provisoire : à remplacer plus tard
-    #[ORM\Column(type: Types::JSON, nullable: true)]
-    private ?array $proprietes = null;
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(nullable: false)]
+    private ?Propriete $propriete = null;
+
+    // Style de la ligne : dalle, vertical, dévers, toit...
+    #[ORM\Column(length: 50, nullable: true)]
+    private ?string $style = null;
+
+    #[ORM\Column(length: 50, nullable: true)]
+    private ?string $nom = null;
+
+    // Équipe ou personne qui a ouvert la ligne
+    #[ORM\Column(length: 50, nullable: true)]
+    private ?string $ouvreur = null;
 
     public function __construct()
     {
         $this->dateCreation = new \DateTimeImmutable();
     }
 
-    // Un bloc ne peut jamais être fait en tête
     #[ORM\PrePersist]
     #[ORM\PreUpdate]
-    public function normaliserEnTete(): void
+    public function normaliser(): void
     {
+        // Un bloc ne peut jamais être fait en tête
         if ($this->type === TypeOuverture::Bloc) {
             $this->enTete = false;
+        }
+
+        // Une ouverture démontée garde sa date de démontage, une ouverture active n'en a pas
+        if ($this->statut === StatutOuverture::Demonte) {
+            $this->dateDemontage ??= new \DateTimeImmutable('today');
+        } else {
+            $this->dateDemontage = null;
         }
     }
 
@@ -207,16 +225,61 @@ class Ouverture
         return $this;
     }
 
-    public function getProprietes(): ?array
+    public function getPropriete(): ?Propriete
     {
-        return $this->proprietes;
+        return $this->propriete;
     }
 
-    public function setProprietes(?array $proprietes): static
+    public function setPropriete(?Propriete $propriete): static
     {
-        $this->proprietes = $proprietes;
+        $this->propriete = $propriete;
 
         return $this;
+    }
+
+    public function getStyle(): ?string
+    {
+        return $this->style;
+    }
+
+    public function setStyle(?string $style): static
+    {
+        $this->style = $style;
+
+        return $this;
+    }
+
+    public function getNom(): ?string
+    {
+        return $this->nom;
+    }
+
+    public function setNom(?string $nom): static
+    {
+        $this->nom = $nom;
+
+        return $this;
+    }
+
+    public function getOuvreur(): ?string
+    {
+        return $this->ouvreur;
+    }
+
+    public function setOuvreur(?string $ouvreur): static
+    {
+        $this->ouvreur = $ouvreur;
+
+        return $this;
+    }
+
+    // Une ouverture est "nouvelle" pendant 7 jours après sa création (CR du 02/11)
+    public function isNouvelle(?\DateTimeImmutable $aujourdhui = null): bool
+    {
+        $aujourdhui ??= new \DateTimeImmutable('today');
+
+        return $this->dateCreation !== null
+            && $this->dateCreation > $aujourdhui->modify('-7 days');
     }
 
     public function __toString(): string
