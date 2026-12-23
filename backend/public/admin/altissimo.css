@@ -54,7 +54,7 @@ body.ea-dark-scheme {
 .mcl-logo b { color: var(--mcl-orange); font-weight: 700; }
 
 /* repère orange sur l'élément actif du menu */
-.ea .menu-item.active > .menu-item-contents {
+.ea-sidebar-item.is-active > .ea-sidebar-item-link {
     box-shadow: inset 3px 0 0 var(--mcl-orange);
 }
 
@@ -71,7 +71,7 @@ body.ea-dark-scheme {
 
 .mcl-tuiles {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
     gap: 1rem;
     margin-bottom: 1.5rem;
 }

@@ -2,33 +2,106 @@
 
 namespace App\Controller\Admin;
 
-use App\Entity\Ouverture;
+use App\Admin\PerimetreSalles;
+use App\Admin\StatistiquesUsage;
+use App\Entity\Contest;
 use App\Entity\Salle;
-use App\Entity\Utilisateur;
-use App\Entity\Enum\StatutOuverture;
 use Doctrine\ORM\EntityManagerInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminDashboard;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Assets;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Dashboard;
 use EasyCorp\Bundle\EasyAdminBundle\Config\MenuItem;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractDashboardController;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Response;
 
 #[AdminDashboard(routePath: '/admin', routeName: 'admin')]
 class DashboardController extends AbstractDashboardController
 {
-    public function __construct(private EntityManagerInterface $em)
-    {
+    /** Périodes proposées, en jours */
+    public const PERIODES = [7, 30, 90, 365];
+
+    public function __construct(
+        private EntityManagerInterface $em,
+        private RequestStack $requestStack,
+        private PerimetreSalles $perimetre,
+        private StatistiquesUsage $statistiques,
+    ) {
     }
 
     public function index(): Response
     {
+        $requete = $this->requestStack->getCurrentRequest();
+        $periode = (int) $requete?->query->get('periode', 30);
+        $periode = in_array($periode, self::PERIODES, true) ? $periode : 30;
+
+        // Salles proposées dans le filtre : celles du périmètre
+        $idsPerimetre = $this->perimetre->idsSalles();
+        $sallesProposees = $this->em->getRepository(Salle::class)->findBy(
+            $idsPerimetre === null ? [] : ['id' => $idsPerimetre ?: [0]],
+            ['nom' => 'ASC'],
+        );
+
+        // Une salle choisie hors du périmètre est ignorée
+        $salleChoisie = null;
+        $idSalle = $requete?->query->getInt('salle');
+        foreach ($sallesProposees as $salle) {
+            if ($salle->getId() === $idSalle) {
+                $salleChoisie = $salle;
+            }
+        }
+        $salles = $salleChoisie !== null ? [$salleChoisie->getId()] : $idsPerimetre;
+
+        $fin = new \DateTimeImmutable('today');
+        $debut = $fin->modify('-' . ($periode - 1) . ' days');
+
         return $this->render('admin/dashboard.html.twig', [
-            'nbSalles' => $this->em->getRepository(Salle::class)->count([]),
-            'nbOuvertures' => $this->em->getRepository(Ouverture::class)->count([]),
-            'nbOuverturesActives' => $this->em->getRepository(Ouverture::class)->count(['statut' => StatutOuverture::Actif]),
-            'nbUtilisateurs' => $this->em->getRepository(Utilisateur::class)->count([]),
+            'periodes' => self::PERIODES,
+            'periode' => $periode,
+            'debut' => $debut,
+            'fin' => $fin,
+            'salles_proposees' => $sallesProposees,
+            'salle_choisie' => $salleChoisie,
+            'est_direction' => $this->perimetre->estDirection(),
+            'chiffres' => $this->statistiques->chiffresCles($salles, $debut, $fin),
+            'semaines' => $this->statistiques->parSemaine($salles, $fin),
+            'jours' => $this->statistiques->parJourDeLaSemaine($salles, $debut, $fin),
+            'niveaux' => $this->statistiques->topsParNiveau($salles, $debut, $fin),
+            'par_salle' => count($sallesProposees) > 1 && $salleChoisie === null
+                ? $this->statistiques->seancesParSalle($salles, $debut, $fin)
+                : [],
+            'populaires' => $this->statistiques->lignesPopulaires($salles, $debut, $fin),
+            'a_renouveler' => $this->statistiques->lignesARenouveler($salles, $debut, $fin),
+            'contests' => $this->contestsAVenir($salleChoisie, $fin),
         ]);
+    }
+
+    /**
+     * Contests en cours ou à venir visibles dans le périmètre, avec le remplissage.
+     *
+     * @return list<array{contest: Contest, statut: string, inscrits: int}>
+     */
+    private function contestsAVenir(?Salle $salle, \DateTimeImmutable $aujourdhui): array
+    {
+        $contests = $this->em->createQueryBuilder()
+            ->select('c')->from(Contest::class, 'c')
+            ->where('c.dateFin >= :aujourdhui')
+            ->setParameter('aujourdhui', $aujourdhui)
+            ->orderBy('c.dateDebut', 'ASC')
+            ->getQuery()->getResult();
+
+        $resultat = [];
+        foreach ($contests as $contest) {
+            if (!$this->perimetre->peutVoir($contest) || ($salle !== null && !$contest->isProposeDans($salle))) {
+                continue;
+            }
+            $inscrits = $contest->getInscriptions()->filter(
+                static fn ($i) => $salle === null || $i->getSalle()?->getId() === $salle->getId()
+            )->count();
+            $resultat[] = ['contest' => $contest, 'statut' => $contest->getStatut($aujourdhui)->value, 'inscrits' => $inscrits];
+        }
+
+        return $resultat;
     }
 
     public function configureDashboard(): Dashboard

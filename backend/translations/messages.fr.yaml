@@ -1,0 +1,71 @@
+dashboard:
+  titre: Tableau de bord
+  periode: Période
+  derniers_jours: "%n% derniers jours"
+  salle: Salle
+  toutes_les_salles: Toutes les salles
+  toutes_mes_salles: Toutes mes salles
+  aucune_salle: Aucune salle attribuée
+  appliquer: Appliquer
+  vs_periode_precedente: vs période précédente
+  chiffre:
+    grimpeurs_actifs: Grimpeurs actifs
+    seances: Séances
+    tops: Tops
+    nouveaux_inscrits: Nouveaux inscrits
+    nouveaux_partages: Nouveaux partages de séances
+    nouvelles_lignes: Nouvelles lignes
+    lignes_actives: Lignes en place
+  graph:
+    seances_semaine: Séances par semaine
+    grimpeurs_semaine: Grimpeurs actifs par semaine
+    jours: Fréquentation par jour
+    niveaux: Niveaux réussis
+    niveaux_aide: Tops par cotation sur la période
+    salles: Séances par salle
+  douze_semaines: 12 dernières semaines
+  sur_la_periode: Sur la période choisie
+  semaine: Semaine
+  semaine_du: "Semaine du %date%"
+  voir_tableau: Voir les chiffres
+  aucune_donnee: Pas encore de données sur cette période.
+  populaires: Lignes les plus grimpées
+  ligne: Ligne
+  a_renouveler: Lignes à renouveler
+  a_renouveler_aide: En place depuis plus de 30 jours et les moins grimpées
+  ouverte_le: Ouverte le
+  passages: Passages
+  contests: Contests à venir
+  contests_aide: En cours et à venir
+  aucun_contest: Aucun contest prévu.
+  dates: Dates
+  inscrits: Inscrits
+  grimpeurs: Grimpeurs
+
+type:
+  voie: Voie
+  bloc: Bloc
+
+statut_contest:
+  permanent: Permanent
+  a_venir: À venir
+  en_cours: En cours
+  termine: Terminé
+
+jour:
+  0: Lundi
+  1: Mardi
+  2: Mercredi
+  3: Jeudi
+  4: Vendredi
+  5: Samedi
+  6: Dimanche
+
+jour_court:
+  0: Lun
+  1: Mar
+  2: Mer
+  3: Jeu
+  4: Ven
+  5: Sam
+  6: Dim
