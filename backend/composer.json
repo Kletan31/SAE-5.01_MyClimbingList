@@ -60,7 +60,25 @@
         ],
         "post-update-cmd": [
             "@auto-scripts"
+        ],
+        "db:reset": [
+            "@php bin/console doctrine:database:drop --force --if-exists",
+            "@php bin/console doctrine:database:create",
+            "@php bin/console doctrine:migrations:migrate --no-interaction",
+            "@php bin/console doctrine:fixtures:load --no-interaction --no-debug"
+        ],
+        "db:fixtures": [
+            "@php bin/console doctrine:fixtures:load --no-interaction --no-debug"
+        ],
+        "db:test": [
+            "@php bin/console doctrine:database:create --if-not-exists --env=test",
+            "@php bin/console doctrine:migrations:migrate --no-interaction --env=test"
         ]
+    },
+    "scripts-descriptions": {
+        "db:reset": "Recrée la base de dev (migrations + données de démonstration)",
+        "db:fixtures": "Recharge les données de démonstration dans la base de dev",
+        "db:test": "Crée ou met à jour la base de test (vide)"
     },
     "conflict": {
         "symfony/symfony": "*"

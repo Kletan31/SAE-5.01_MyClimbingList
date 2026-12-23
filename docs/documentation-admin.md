@@ -43,7 +43,23 @@ php bin/console lexik:jwt:generate-keypair
 php bin/console doctrine:database:create
 php bin/console doctrine:migrations:migrate
 ```
-6. Créer le compte administrateur du backoffice :
+   **En développement uniquement**, des données de démonstration peuvent être chargées à la place (salles réelles
+   d'Altissimo avec images et plans, ouvertures, grimpeurs, séances, contests, classement) :
+```bash
+composer db:reset      # supprime et recrée la base, applique les migrations puis charge les données
+composer db:fixtures   # recharge seulement les données (la base doit déjà exister)
+composer db:test       # crée ou met à jour la base de test (myclimbinglist_test), qui reste vide
+```
+   Tous les comptes de démonstration ont le mot de passe `mcl2026` :
+
+   | Compte | Rôle |
+   |---|---|
+   | `direction@mcl.test` | Direction (accès complet au backoffice) |
+   | `staff.toulouse@mcl.test` | Staff de Montaudran, Albi, Saint-Martin et Portet |
+   | `staff.montpellier@mcl.test`, `staff.metz@mcl.test`, `staff.sud@mcl.test`, `staff.ouest@mcl.test`, `staff.lisboa@mcl.test` | Staff des autres salles |
+   | `lea@example.com` (et les autres comptes du front) | Grimpeur |
+
+6. Créer le compte administrateur du backoffice (inutile si les données de démonstration sont chargées) :
 ```bash
 php bin/console app:creer-admin
 ```
