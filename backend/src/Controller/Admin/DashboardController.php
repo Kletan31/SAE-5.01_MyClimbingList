@@ -50,5 +50,9 @@ class DashboardController extends AbstractDashboardController
         yield MenuItem::linkTo(SeanceCrudController::class, 'Séances', 'fas fa-calendar-check');
         yield MenuItem::linkTo(GrimpeCrudController::class, 'Grimpes', 'fas fa-mountain');
         yield MenuItem::linkTo(SuiviCrudController::class, 'Suivis', 'fas fa-eye');
+
+        yield MenuItem::section('Contests');
+        yield MenuItem::linkTo(ContestCrudController::class, 'Contests', 'fas fa-trophy');
+        yield MenuItem::linkTo(ContestInscriptionCrudController::class, 'Inscriptions', 'fas fa-user-check');
     }
 }
