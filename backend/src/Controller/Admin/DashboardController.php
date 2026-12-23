@@ -43,11 +43,16 @@ class DashboardController extends AbstractDashboardController
         yield MenuItem::section('Salles');
         yield MenuItem::linkTo(SalleCrudController::class, 'Salles', 'fas fa-building');
         yield MenuItem::linkTo(OuvertureCrudController::class, 'Ouvertures', 'fas fa-route');
+        yield MenuItem::linkTo(ProprieteCrudController::class, 'Propriétés', 'fas fa-tags');
 
         yield MenuItem::section('Grimpeurs');
         yield MenuItem::linkTo(UtilisateurCrudController::class, 'Utilisateurs', 'fas fa-users');
         yield MenuItem::linkTo(SeanceCrudController::class, 'Séances', 'fas fa-calendar-check');
         yield MenuItem::linkTo(GrimpeCrudController::class, 'Grimpes', 'fas fa-mountain');
         yield MenuItem::linkTo(SuiviCrudController::class, 'Suivis', 'fas fa-eye');
+
+        yield MenuItem::section('Contests');
+        yield MenuItem::linkTo(ContestCrudController::class, 'Contests', 'fas fa-trophy');
+        yield MenuItem::linkTo(ContestInscriptionCrudController::class, 'Inscriptions', 'fas fa-user-check');
     }
 }

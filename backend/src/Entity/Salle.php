@@ -27,9 +27,13 @@ class Salle
     #[ORM\Column(options: ['default' => false])]
     private bool $masquerCotationsRecentes = false;
 
-    // Nom de fichier ou URL
+    // Nom du fichier image, stocké dans public/uploads/salles (URL de base gérée par l'API)
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $image = null;
+
+    // Nom du fichier SVG du plan 2D de la salle
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $plan = null;
 
     /**
      * @var Collection<int, Ouverture>
@@ -103,6 +107,18 @@ class Salle
     public function setImage(?string $image): static
     {
         $this->image = $image;
+
+        return $this;
+    }
+
+    public function getPlan(): ?string
+    {
+        return $this->plan;
+    }
+
+    public function setPlan(?string $plan): static
+    {
+        $this->plan = $plan;
 
         return $this;
     }

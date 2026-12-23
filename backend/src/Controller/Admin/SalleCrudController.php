@@ -26,8 +26,8 @@ class SalleCrudController extends AbstractCrudController
             TextField::new('ville'),
             TextField::new('pays', 'Pays (code à 2 lettres)'),
             BooleanField::new('masquerCotationsRecentes', 'Masquer les cotations récentes'),
-            // Stockage des images à clarifier : champ texte (nom de fichier ou URL) en attendant
-            TextField::new('image', 'Image (nom ou URL)')->hideOnIndex(),
+            TextField::new('image', 'Image (fichier dans uploads/salles)')->hideOnIndex(),
+            TextField::new('plan', 'Plan 2D (fichier SVG)')->hideOnIndex(),
         ];
     }
 }
