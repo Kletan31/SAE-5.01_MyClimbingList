@@ -56,23 +56,34 @@ Le backoffice est une interface web accessible à l'adresse `/admin` du serveur 
 
 | Rôle | Accès |
 |---|---|
-| Staff | Sa salle, et les séances et grimpes des utilisateurs ayant autorisé sa salle |
+| Staff | Les salles qu'il gère (une ou plusieurs), et les séances des grimpeurs qui ont partagé leurs séances avec ces salles |
 | Direction | Toutes les données |
 | Grimpeur | Aucun accès au backoffice |
 
-> Le périmètre exact est en attente de validation par le client.
+Le menu ⚙ en haut à droite permet de changer de langue (français, anglais, espagnol, portugais) et de passer en mode clair ou sombre.
 
 ### 3.2 Gérer les salles et les ouvertures
 
-> À compléter quand la fonctionnalité sera disponible.
+- **Ouvertures** → *Créer* : choisir la salle, le type (voie ou bloc), la cotation, la propriété et le relais.
+- Une ouverture n'est jamais supprimée : pour la retirer, passer son statut à *Démontée*. La date de démontage se remplit toute seule.
+- **Salles** : le staff peut modifier ses salles (nom, ville, image, plan, masquage des cotations récentes). Seule la direction crée ou supprime une salle.
 
 ### 3.3 Consulter les séances des grimpeurs
 
-> À compléter quand la fonctionnalité sera disponible.
+Les menus *Séances* et *Grimpes* listent les séances des grimpeurs qui ont partagé leurs séances avec la salle (menu *Partages de séances*). Une séance non partagée n'apparaît pas pour le staff.
 
 ### 3.4 Consulter les statistiques
 
-> À compléter quand la fonctionnalité sera disponible.
+Le tableau de bord (page d'accueil du backoffice) présente les statistiques d'usage de l'application :
+
+- **chiffres clés** sur la période : grimpeurs actifs, séances, tops, nouvelles lignes, nouveaux inscrits (direction) ou nouveaux partages de séances (staff), lignes en place. Chaque chiffre est comparé à la période précédente de même durée ;
+- **activité des 12 dernières semaines** : séances et grimpeurs actifs par semaine ;
+- **fréquentation par jour de la semaine** et **niveaux réussis** (tops par cotation) ;
+- **séances par salle**, quand plusieurs salles sont affichées ;
+- **lignes les plus grimpées** et **lignes à renouveler** (en place depuis plus de 30 jours et les moins grimpées) ;
+- **contests en cours et à venir**, avec le nombre d'inscrits.
+
+Les filtres en haut de page choisissent la période (7, 30, 90 ou 365 jours) et la salle. Le lien « Voir les chiffres » sous chaque graphique affiche les valeurs exactes.
 
 ## 4. Questions fréquentes
 
