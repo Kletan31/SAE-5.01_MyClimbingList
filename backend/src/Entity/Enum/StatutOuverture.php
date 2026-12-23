@@ -1,5 +1,5 @@
 <?php
-namespace App\Enum;
+namespace App\Entity\Enum;
 
 enum StatutOuverture: string
 {

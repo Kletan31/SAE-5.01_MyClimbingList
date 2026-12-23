@@ -2,8 +2,8 @@
 
 namespace App\Entity;
 
-use App\Enum\StatutOuverture;
-use App\Enum\TypeOuverture;
+use App\Entity\Enum\StatutOuverture;
+use App\Entity\Enum\TypeOuverture;
 use App\Repository\OuvertureRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
