@@ -2,8 +2,10 @@
 
 namespace App\Controller\Admin;
 
+use App\Admin\CloisonneParSalle;
 use App\Entity\Utilisateur;
 use Doctrine\ORM\EntityManagerInterface;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Actions;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Field\AssociationField;
@@ -19,6 +21,8 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
  */
 class UtilisateurCrudController extends AbstractCrudController
 {
+    use CloisonneParSalle;
+
     public function __construct(private UserPasswordHasherInterface $passwordHasher)
     {
     }
@@ -26,6 +30,11 @@ class UtilisateurCrudController extends AbstractCrudController
     public static function getEntityFqcn(): string
     {
         return Utilisateur::class;
+    }
+
+    public function configureActions(Actions $actions): Actions
+    {
+        return $this->lectureSeulePourStaff($actions);
     }
 
     public function configureFields(string $pageName): iterable

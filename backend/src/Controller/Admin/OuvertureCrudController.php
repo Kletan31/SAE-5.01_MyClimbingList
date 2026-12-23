@@ -2,9 +2,11 @@
 
 namespace App\Controller\Admin;
 
+use App\Admin\CloisonneParSalle;
 use App\Entity\Ouverture;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Actions;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Field\AssociationField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\BooleanField;
@@ -19,6 +21,8 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
  */
 class OuvertureCrudController extends AbstractCrudController
 {
+    use CloisonneParSalle;
+
     public static function getEntityFqcn(): string
     {
         return Ouverture::class;
@@ -27,14 +31,17 @@ class OuvertureCrudController extends AbstractCrudController
     public function configureActions(Actions $actions): Actions
     {
         // Une ouverture n'est jamais supprimée : statut "démonté"
-        return $actions->disable(Action::DELETE);
+        return $actions
+            ->add(Crud::PAGE_INDEX, Action::DETAIL)
+            ->disable(Action::DELETE, Action::BATCH_DELETE);
     }
 
     public function configureFields(string $pageName): iterable
     {
         return [
             IdField::new('id')->hideOnForm(),
-            AssociationField::new('salle'),
+            AssociationField::new('salle')
+                ->setQueryBuilder(fn ($qb) => $this->sallesDuPerimetre($qb)),
             ChoiceField::new('type'),
             TextField::new('cotation'),
             AssociationField::new('propriete', 'Propriété'),

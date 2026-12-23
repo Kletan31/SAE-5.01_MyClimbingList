@@ -2,7 +2,9 @@
 
 namespace App\Controller\Admin;
 
+use App\Admin\CloisonneParSalle;
 use App\Entity\Grimpe;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Actions;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Field\AssociationField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\BooleanField;
@@ -15,9 +17,16 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\IntegerField;
  */
 class GrimpeCrudController extends AbstractCrudController
 {
+    use CloisonneParSalle;
+
     public static function getEntityFqcn(): string
     {
         return Grimpe::class;
+    }
+
+    public function configureActions(Actions $actions): Actions
+    {
+        return $this->lectureSeulePourStaff($actions);
     }
 
     public function configureFields(string $pageName): iterable
