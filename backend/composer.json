@@ -71,7 +71,8 @@
         ],
         "db:fixtures": [
             "@php bin/console cache:clear",
-            "@php bin/console doctrine:fixtures:load --no-interaction --no-debug"
+            "@php bin/console app:base:vider --force",
+            "@php bin/console doctrine:fixtures:load --append --no-interaction --no-debug"
         ],
         "db:test": [
             "@php bin/console doctrine:database:create --if-not-exists --env=test",
@@ -80,7 +81,7 @@
     },
     "scripts-descriptions": {
         "db:reset": "Recrée la base de dev (migrations + données de démonstration)",
-        "db:fixtures": "Recharge les données de démonstration dans la base de dev",
+        "db:fixtures": "Recharge les données de démonstration dans la base de dev (identifiants remis à 1)",
         "db:test": "Crée ou met à jour la base de test (vide)"
     },
     "conflict": {
