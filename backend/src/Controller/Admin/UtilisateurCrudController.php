@@ -52,7 +52,9 @@ class UtilisateurCrudController extends AbstractCrudController
                 ])
                 ->allowMultipleChoices()
                 ->renderExpanded(),
+            ChoiceField::new('statut'),
             DateTimeField::new('dateInscription', "Date d'inscription")->hideOnForm(),
+            DateTimeField::new('dateDesinscription', 'Date de désinscription')->hideOnForm()->hideOnIndex(),
             AssociationField::new('sallesGerees', 'Salles gérées (staff)')->hideOnIndex(),
         ];
     }

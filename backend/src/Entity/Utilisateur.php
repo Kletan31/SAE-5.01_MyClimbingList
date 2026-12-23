@@ -2,6 +2,7 @@
 
 namespace App\Entity;
 
+use App\Entity\Enum\StatutUtilisateur;
 use App\Repository\UtilisateurRepository;
 use Doctrine\ORM\Mapping as ORM;
 use Doctrine\Common\Collections\ArrayCollection;
@@ -58,6 +59,12 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\ManyToOne]
     #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
     private ?Salle $salleFavorite = null;
+
+    #[ORM\Column(length: 10, enumType: StatutUtilisateur::class, options: ['default' => 'actif'])]
+    private StatutUtilisateur $statut = StatutUtilisateur::Actif;
+
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $dateDesinscription = null;
 
     /**
      * @var Collection<int, Salle>
@@ -245,6 +252,41 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
     public function setSalleFavorite(?Salle $salleFavorite): static
     {
         $this->salleFavorite = $salleFavorite;
+
+        return $this;
+    }
+
+    public function getStatut(): StatutUtilisateur
+    {
+        return $this->statut;
+    }
+
+    public function setStatut(StatutUtilisateur $statut): static
+    {
+        $this->statut = $statut;
+
+        if ($statut === StatutUtilisateur::Actif) {
+            $this->dateDesinscription = null;
+        } else {
+            $this->dateDesinscription ??= new \DateTimeImmutable();
+        }
+
+        return $this;
+    }
+
+    public function isActif(): bool
+    {
+        return $this->statut === StatutUtilisateur::Actif;
+    }
+
+    public function getDateDesinscription(): ?\DateTimeImmutable
+    {
+        return $this->dateDesinscription;
+    }
+
+    public function setDateDesinscription(?\DateTimeImmutable $dateDesinscription): static
+    {
+        $this->dateDesinscription = $dateDesinscription;
 
         return $this;
     }

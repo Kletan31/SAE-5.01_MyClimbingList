@@ -20,6 +20,7 @@ security:
         api_login:
             pattern: ^/api/auth/login$
             stateless: true
+            user_checker: App\Security\UtilisateurChecker
             json_login:
                 check_path: api_login
                 username_path: email
@@ -33,11 +34,13 @@ security:
         api:
             pattern: ^/api
             stateless: true
+            user_checker: App\Security\UtilisateurChecker
             jwt: ~
 
         main:
             lazy: true
             provider: app_user_provider
+            user_checker: App\Security\UtilisateurChecker
 
             form_login:
                 login_path: app_login
