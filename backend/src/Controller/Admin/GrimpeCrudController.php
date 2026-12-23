@@ -5,6 +5,7 @@ namespace App\Controller\Admin;
 use App\Admin\CloisonneParSalle;
 use App\Entity\Grimpe;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Actions;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Field\AssociationField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\BooleanField;
@@ -29,20 +30,28 @@ class GrimpeCrudController extends AbstractCrudController
         return $this->lectureSeulePourStaff($actions);
     }
 
+    public function configureCrud(Crud $crud): Crud
+    {
+        return $crud
+            ->setEntityLabelInSingular('entite.grimpe')
+            ->setEntityLabelInPlural('entite.grimpes');
+    }
+
     public function configureFields(string $pageName): iterable
     {
         return [
-            IdField::new('id')->hideOnForm(),
-            AssociationField::new('seance', 'Séance'),
-            AssociationField::new('ouverture', 'Ouverture'),
-            IntegerField::new('montee', 'Montées'),
-            IntegerField::new('top', 'Tops'),
-            BooleanField::new('flash', 'Flash'),
-            IntegerField::new('monteeTete', 'Montées (tête)')->hideOnIndex(),
-            IntegerField::new('topTete', 'Tops (tête)')->hideOnIndex(),
-            BooleanField::new('flashTete', 'Flash (tête)')->hideOnIndex(),
-            DateTimeField::new('creeLe', 'Créée le')->onlyOnDetail(),
-            DateTimeField::new('modifieLe', 'Modifiée le')->onlyOnDetail(),
+
+            IdField::new('id', 'ID')->hideOnForm(),
+            AssociationField::new('seance', 'champ.seance'),
+            AssociationField::new('ouverture', 'champ.ouverture'),
+            IntegerField::new('montee', 'champ.montees'),
+            IntegerField::new('top', 'champ.tops'),
+            BooleanField::new('flash', 'champ.flash'),
+            IntegerField::new('monteeTete', 'champ.montees_tete')->hideOnIndex(),
+            IntegerField::new('topTete', 'champ.tops_tete')->hideOnIndex(),
+            BooleanField::new('flashTete', 'champ.flash_tete')->hideOnIndex(),
+            DateTimeField::new('creeLe', 'champ.cree_le')->onlyOnDetail(),
+            DateTimeField::new('modifieLe', 'champ.modifie_le')->onlyOnDetail(),
         ];
     }
 }

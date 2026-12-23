@@ -30,16 +30,26 @@ class ContestInscriptionCrudController extends AbstractCrudController
         return $actions->add(Crud::PAGE_INDEX, Action::DETAIL);
     }
 
+    public function configureCrud(Crud $crud): Crud
+    {
+        return $crud
+            ->setEntityLabelInSingular('entite.inscription')
+            ->setEntityLabelInPlural('entite.inscriptions');
+    }
+
     public function configureFields(string $pageName): iterable
     {
         return [
-            IdField::new('id')->hideOnForm(),
-            AssociationField::new('contest'),
-            AssociationField::new('utilisateur'),
-            AssociationField::new('salle')
+
+            IdField::new('id', 'ID')->hideOnForm(),
+            AssociationField::new('contest', 'champ.contest'),
+            AssociationField::new('utilisateur', 'champ.utilisateur'),
+            AssociationField::new('salle', 'champ.salle')
                 ->setQueryBuilder(fn ($qb) => $this->sallesDuPerimetre($qb)),
-            ChoiceField::new('statut')->setHelp('Les inscriptions aux contests payants sont validées par le staff.'),
-            DateTimeField::new('creeLe', 'Inscrit le')->hideOnForm(),
+            ChoiceField::new('statut', 'champ.statut')
+                
+                ->setHelp('aide.inscription_statut'),
+            DateTimeField::new('creeLe', 'champ.inscrit_le')->hideOnForm(),
         ];
     }
 }

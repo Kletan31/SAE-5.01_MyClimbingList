@@ -37,34 +37,42 @@ class UtilisateurCrudController extends AbstractCrudController
         return $this->lectureSeulePourStaff($actions);
     }
 
+    public function configureCrud(Crud $crud): Crud
+    {
+        return $crud
+            ->setEntityLabelInSingular('entite.utilisateur')
+            ->setEntityLabelInPlural('entite.utilisateurs');
+    }
+
     public function configureFields(string $pageName): iterable
     {
         return [
-            IdField::new('id')->hideOnForm(),
-            TextField::new('nomUtilisateur', "Nom d'utilisateur"),
-            TextField::new('email'),
-            TextField::new('nom')->hideOnIndex(),
-            TextField::new('prenom', 'Prénom')->hideOnIndex(),
-            TextField::new('genre')->hideOnIndex(),
-            TextField::new('langue'),
-            AssociationField::new('salleFavorite', 'Salle favorite')->hideOnIndex(),
-            TextField::new('plainPassword', 'Mot de passe')
+
+            IdField::new('id', 'ID')->hideOnForm(),
+            TextField::new('nomUtilisateur', 'champ.nom_utilisateur'),
+            TextField::new('email', 'champ.email'),
+            TextField::new('nom', 'champ.nom')->hideOnIndex(),
+            TextField::new('prenom', 'champ.prenom')->hideOnIndex(),
+            TextField::new('genre', 'champ.genre')->hideOnIndex(),
+            TextField::new('langue', 'champ.langue'),
+            AssociationField::new('salleFavorite', 'champ.salle_favorite')->hideOnIndex(),
+            TextField::new('plainPassword', 'champ.mot_de_passe')
                 ->setFormType(PasswordType::class)
                 ->setRequired($pageName === Crud::PAGE_NEW)
-                ->setHelp($pageName === Crud::PAGE_EDIT ? 'Laisser vide pour ne pas changer le mot de passe.' : '')
+                ->setHelp($pageName === Crud::PAGE_EDIT ? 'aide.mot_de_passe' : '')
                 ->onlyOnForms(),
-            ChoiceField::new('roles')
+            ChoiceField::new('roles', 'champ.roles')
                 ->setChoices([
-                    'Utilisateur' => 'ROLE_USER',
-                    'Staff' => 'ROLE_STAFF',
-                    'Direction' => 'ROLE_DIRECTION',
+                    'role.utilisateur' => 'ROLE_USER',
+                    'role.staff' => 'ROLE_STAFF',
+                    'role.direction' => 'ROLE_DIRECTION',
                 ])
                 ->allowMultipleChoices()
                 ->renderExpanded(),
-            ChoiceField::new('statut'),
-            DateTimeField::new('dateInscription', "Date d'inscription")->hideOnForm(),
-            DateTimeField::new('dateDesinscription', 'Date de désinscription')->hideOnForm()->hideOnIndex(),
-            AssociationField::new('sallesGerees', 'Salles gérées (staff)')->hideOnIndex(),
+            ChoiceField::new('statut', 'champ.statut'),
+            DateTimeField::new('dateInscription', 'champ.date_inscription')->hideOnForm(),
+            DateTimeField::new('dateDesinscription', 'champ.date_desinscription')->hideOnForm()->hideOnIndex(),
+            AssociationField::new('sallesGerees', 'champ.salles_gerees')->hideOnIndex(),
         ];
     }
 

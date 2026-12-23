@@ -1,71 +1,171 @@
-dashboard:
-  titre: Tableau de bord
-  periode: Période
-  derniers_jours: "%n% derniers jours"
-  salle: Salle
-  toutes_les_salles: Toutes les salles
-  toutes_mes_salles: Toutes mes salles
-  aucune_salle: Aucune salle attribuée
-  appliquer: Appliquer
-  vs_periode_precedente: vs période précédente
-  chiffre:
-    grimpeurs_actifs: Grimpeurs actifs
-    seances: Séances
-    tops: Tops
-    nouveaux_inscrits: Nouveaux inscrits
-    nouveaux_partages: Nouveaux partages de séances
-    nouvelles_lignes: Nouvelles lignes
-    lignes_actives: Lignes en place
-  graph:
-    seances_semaine: Séances par semaine
-    grimpeurs_semaine: Grimpeurs actifs par semaine
-    jours: Fréquentation par jour
-    niveaux: Niveaux réussis
-    niveaux_aide: Tops par cotation sur la période
-    salles: Séances par salle
-  douze_semaines: 12 dernières semaines
-  sur_la_periode: Sur la période choisie
-  semaine: Semaine
-  semaine_du: "Semaine du %date%"
-  voir_tableau: Voir les chiffres
-  aucune_donnee: Pas encore de données sur cette période.
-  populaires: Lignes les plus grimpées
-  ligne: Ligne
-  a_renouveler: Lignes à renouveler
-  a_renouveler_aide: En place depuis plus de 30 jours et les moins grimpées
-  ouverte_le: Ouverte le
-  passages: Passages
-  contests: Contests à venir
-  contests_aide: En cours et à venir
-  aucun_contest: Aucun contest prévu.
-  dates: Dates
-  inscrits: Inscrits
-  grimpeurs: Grimpeurs
-
-type:
-  voie: Voie
-  bloc: Bloc
-
-statut_contest:
-  permanent: Permanent
-  a_venir: À venir
-  en_cours: En cours
-  termine: Terminé
-
-jour:
-  0: Lundi
-  1: Mardi
-  2: Mercredi
-  3: Jeudi
-  4: Vendredi
-  5: Samedi
-  6: Dimanche
-
-jour_court:
-  0: Lun
-  1: Mar
-  2: Mer
-  3: Jeu
-  4: Ven
-  5: Sam
-  6: Dim
+# Traductions du back-office : les 4 fichiers (fr, en, es, pt) ont les mêmes clés (vérifié par TraductionsTest).
+aide.contest_lignes: "Si renseigné, remplace la plage de cotations."
+aide.contest_permanent: "Vide = contest permanent."
+aide.contest_salles: "Laisser vide pour proposer le contest dans toutes les salles."
+aide.contest_salles_staff: "Un contest commun à toutes les salles est créé par la direction."
+aide.date_demontage: "Renseignée automatiquement au passage en « démonté »."
+aide.en_tete: "Ignoré pour un bloc (toujours non)."
+aide.image: "Nom du fichier dans public/uploads/salles"
+aide.inscription_statut: "Les inscriptions aux contests payants sont validées par le staff."
+aide.mot_de_passe: "Laisser vide pour ne pas changer le mot de passe."
+aide.pays: "Code à 2 lettres (FR, PT…)"
+aide.plan: "Nom du fichier SVG dans public/uploads/plans"
+champ.autorise_le: "Autorisé le"
+champ.contest: "Contest"
+champ.cotation: "Cotation"
+champ.cotation_max: "Cotation max"
+champ.cotation_min: "Cotation min"
+champ.couleur: "Couleur"
+champ.couleur_hex: "Couleur (hex)"
+champ.cree_le: "Créé le"
+champ.date: "Date"
+champ.date_demontage: "Date de démontage"
+champ.date_desinscription: "Date de désinscription"
+champ.date_inscription: "Date d'inscription"
+champ.date_ouverture: "Date d'ouverture"
+champ.debut: "Début"
+champ.degaines: "Dégaines"
+champ.description: "Description"
+champ.description_courte: "Description courte"
+champ.discipline: "Discipline"
+champ.email: "E-mail"
+champ.en_tete: "Faisable en tête"
+champ.fin: "Fin"
+champ.flash: "Flash"
+champ.flash_tete: "Flash (tête)"
+champ.genre: "Genre"
+champ.grimpes: "Grimpes"
+champ.image: "Image"
+champ.inscriptions: "Inscriptions"
+champ.inscrit_le: "Inscrit le"
+champ.langue: "Langue"
+champ.lignes: "Lignes"
+champ.masquer_cotations: "Masquer les cotations"
+champ.masquer_cotations_recentes: "Masquer les cotations récentes"
+champ.max_participants: "Participants max"
+champ.modifie_le: "Modifié le"
+champ.montees: "Montées"
+champ.montees_tete: "Montées (tête)"
+champ.mot_de_passe: "Mot de passe"
+champ.nom: "Nom"
+champ.nom_utilisateur: "Nom d'utilisateur"
+champ.ouverture: "Ouverture"
+champ.ouvreur: "Ouvreur"
+champ.par_equipe: "Par équipe"
+champ.payant: "Payant"
+champ.pays: "Pays"
+champ.plan: "Plan 2D"
+champ.prenom: "Prénom"
+champ.propriete: "Propriété"
+champ.relais: "Relais"
+champ.roles: "Rôles"
+champ.salle: "Salle"
+champ.salle_autorisee: "Salle autorisée"
+champ.salle_favorite: "Salle favorite"
+champ.salles: "Salles"
+champ.salles_gerees: "Salles gérées (staff)"
+champ.seance: "Séance"
+champ.secteur: "Secteur"
+champ.statut: "Statut"
+champ.style: "Style"
+champ.tops: "Tops"
+champ.tops_tete: "Tops (tête)"
+champ.type: "Type"
+champ.utilisateur: "Utilisateur"
+champ.utilisateur_suivi: "Grimpeur"
+champ.ville: "Ville"
+champ.visible: "Visible"
+champ.zones: "Zones"
+dashboard.a_renouveler: "Lignes à renouveler"
+dashboard.a_renouveler_aide: "En place depuis plus de 30 jours et les moins grimpées"
+dashboard.appliquer: "Appliquer"
+dashboard.aucun_contest: "Aucun contest prévu."
+dashboard.aucune_donnee: "Pas encore de données sur cette période."
+dashboard.aucune_salle: "Aucune salle attribuée"
+dashboard.chiffre.grimpeurs_actifs: "Grimpeurs actifs"
+dashboard.chiffre.lignes_actives: "Lignes en place"
+dashboard.chiffre.nouveaux_inscrits: "Nouveaux inscrits"
+dashboard.chiffre.nouveaux_partages: "Nouveaux partages de séances"
+dashboard.chiffre.nouvelles_lignes: "Nouvelles lignes"
+dashboard.chiffre.seances: "Séances"
+dashboard.chiffre.tops: "Tops"
+dashboard.contests: "Contests à venir"
+dashboard.contests_aide: "En cours et à venir"
+dashboard.dates: "Dates"
+dashboard.derniers_jours: "%n% derniers jours"
+dashboard.douze_semaines: "12 dernières semaines"
+dashboard.graph.grimpeurs_semaine: "Grimpeurs actifs par semaine"
+dashboard.graph.jours: "Fréquentation par jour"
+dashboard.graph.niveaux: "Niveaux réussis"
+dashboard.graph.niveaux_aide: "Tops par cotation sur la période"
+dashboard.graph.salles: "Séances par salle"
+dashboard.graph.seances_semaine: "Séances par semaine"
+dashboard.grimpeurs: "Grimpeurs"
+dashboard.inscrits: "Inscrits"
+dashboard.ligne: "Ligne"
+dashboard.ouverte_le: "Ouverte le"
+dashboard.passages: "Passages"
+dashboard.periode: "Période"
+dashboard.populaires: "Lignes les plus grimpées"
+dashboard.salle: "Salle"
+dashboard.semaine: "Semaine"
+dashboard.semaine_du: "Semaine du %date%"
+dashboard.sur_la_periode: "Sur la période choisie"
+dashboard.titre: "Tableau de bord"
+dashboard.toutes_les_salles: "Toutes les salles"
+dashboard.toutes_mes_salles: "Toutes mes salles"
+dashboard.voir_tableau: "Voir les chiffres"
+dashboard.vs_periode_precedente: "vs période précédente"
+entite.contest: "Contest"
+entite.contests: "Contests"
+entite.grimpe: "Grimpe"
+entite.grimpes: "Grimpes"
+entite.inscription: "Inscription"
+entite.inscriptions: "Inscriptions"
+entite.ouverture: "Ouverture"
+entite.ouvertures: "Ouvertures"
+entite.propriete: "Propriété"
+entite.proprietes: "Propriétés"
+entite.salle: "Salle"
+entite.salles: "Salles"
+entite.seance: "Séance"
+entite.seances: "Séances"
+entite.suivi: "Partage de séances"
+entite.suivis: "Partages de séances"
+entite.utilisateur: "Utilisateur"
+entite.utilisateurs: "Utilisateurs"
+jour.0: "Lundi"
+jour.1: "Mardi"
+jour.2: "Mercredi"
+jour.3: "Jeudi"
+jour.4: "Vendredi"
+jour.5: "Samedi"
+jour.6: "Dimanche"
+jour_court.0: "Lun"
+jour_court.1: "Mar"
+jour_court.2: "Mer"
+jour_court.3: "Jeu"
+jour_court.4: "Ven"
+jour_court.5: "Sam"
+jour_court.6: "Dim"
+menu.section_contests: "Contests"
+menu.section_grimpeurs: "Grimpeurs"
+menu.section_salles: "Salles"
+menu.tableau_de_bord: "Tableau de bord"
+role.direction: "Direction"
+role.staff: "Staff"
+role.utilisateur: "Utilisateur"
+statut_contest.a_venir: "À venir"
+statut_contest.en_cours: "En cours"
+statut_contest.permanent: "Permanent"
+statut_contest.termine: "Terminé"
+statut_inscription.en_attente: "En attente"
+statut_inscription.refuse: "Refusée"
+statut_inscription.valide: "Validée"
+statut_ouverture.actif: "En place"
+statut_ouverture.demonte: "Démontée"
+statut_utilisateur.actif: "Actif"
+statut_utilisateur.anonymise: "Anonymisé"
+statut_utilisateur.desinscrit: "Désinscrit"
+type.bloc: "Bloc"
+type.voie: "Voie"

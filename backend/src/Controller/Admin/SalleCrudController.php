@@ -34,16 +34,24 @@ class SalleCrudController extends AbstractCrudController
             ->setPermission(Action::BATCH_DELETE, 'ROLE_DIRECTION');
     }
 
+    public function configureCrud(Crud $crud): Crud
+    {
+        return $crud
+            ->setEntityLabelInSingular('entite.salle')
+            ->setEntityLabelInPlural('entite.salles');
+    }
+
     public function configureFields(string $pageName): iterable
     {
         return [
-            IdField::new('id')->hideOnForm(),
-            TextField::new('nom'),
-            TextField::new('ville'),
-            TextField::new('pays', 'Pays (code à 2 lettres)'),
-            BooleanField::new('masquerCotationsRecentes', 'Masquer les cotations récentes'),
-            TextField::new('image', 'Image (fichier dans uploads/salles)')->hideOnIndex(),
-            TextField::new('plan', 'Plan 2D (fichier SVG)')->hideOnIndex(),
+
+            IdField::new('id', 'ID')->hideOnForm(),
+            TextField::new('nom', 'champ.nom'),
+            TextField::new('ville', 'champ.ville'),
+            TextField::new('pays', 'champ.pays')->setHelp('aide.pays'),
+            BooleanField::new('masquerCotationsRecentes', 'champ.masquer_cotations_recentes'),
+            TextField::new('image', 'champ.image')->setHelp('aide.image')->hideOnIndex(),
+            TextField::new('plan', 'champ.plan')->setHelp('aide.plan')->hideOnIndex(),
         ];
     }
 }

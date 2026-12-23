@@ -110,7 +110,14 @@ class DashboardController extends AbstractDashboardController
             ->setTitle($this->renderView('admin/_logo.html.twig'))
             ->setFaviconPath('admin/favicon.svg')
             // Mode clair / sombre : suit le système, modifiable dans le menu ⚙
-            ->setDefaultColorScheme('auto');
+            ->setDefaultColorScheme('auto')
+            // Langues du back-office (choix gardé en session, voir LangueSubscriber)
+            ->setLocales([
+                'fr' => 'Français',
+                'en' => 'English',
+                'es' => 'Español',
+                'pt' => 'Português',
+            ]);
     }
 
     public function configureAssets(): Assets
@@ -120,21 +127,21 @@ class DashboardController extends AbstractDashboardController
 
     public function configureMenuItems(): iterable
     {
-        yield MenuItem::linkToDashboard('Dashboard', 'fa fa-home');
+        yield MenuItem::linkToDashboard('menu.tableau_de_bord', 'fa fa-chart-simple');
 
-        yield MenuItem::section('Salles');
-        yield MenuItem::linkTo(SalleCrudController::class, 'Salles', 'fas fa-building');
-        yield MenuItem::linkTo(OuvertureCrudController::class, 'Ouvertures', 'fas fa-route');
-        yield MenuItem::linkTo(ProprieteCrudController::class, 'Propriétés', 'fas fa-tags');
+        yield MenuItem::section('menu.section_salles');
+        yield MenuItem::linkTo(SalleCrudController::class, 'entite.salles', 'fas fa-building');
+        yield MenuItem::linkTo(OuvertureCrudController::class, 'entite.ouvertures', 'fas fa-route');
+        yield MenuItem::linkTo(ProprieteCrudController::class, 'entite.proprietes', 'fas fa-tags');
 
-        yield MenuItem::section('Grimpeurs');
-        yield MenuItem::linkTo(UtilisateurCrudController::class, 'Utilisateurs', 'fas fa-users');
-        yield MenuItem::linkTo(SeanceCrudController::class, 'Séances', 'fas fa-calendar-check');
-        yield MenuItem::linkTo(GrimpeCrudController::class, 'Grimpes', 'fas fa-mountain');
-        yield MenuItem::linkTo(SuiviCrudController::class, 'Suivis', 'fas fa-eye');
+        yield MenuItem::section('menu.section_grimpeurs');
+        yield MenuItem::linkTo(UtilisateurCrudController::class, 'entite.utilisateurs', 'fas fa-users');
+        yield MenuItem::linkTo(SeanceCrudController::class, 'entite.seances', 'fas fa-calendar-check');
+        yield MenuItem::linkTo(GrimpeCrudController::class, 'entite.grimpes', 'fas fa-mountain');
+        yield MenuItem::linkTo(SuiviCrudController::class, 'entite.suivis', 'fas fa-share-nodes');
 
-        yield MenuItem::section('Contests');
-        yield MenuItem::linkTo(ContestCrudController::class, 'Contests', 'fas fa-trophy');
-        yield MenuItem::linkTo(ContestInscriptionCrudController::class, 'Inscriptions', 'fas fa-user-check');
+        yield MenuItem::section('menu.section_contests');
+        yield MenuItem::linkTo(ContestCrudController::class, 'entite.contests', 'fas fa-trophy');
+        yield MenuItem::linkTo(ContestInscriptionCrudController::class, 'entite.inscriptions', 'fas fa-user-check');
     }
 }

@@ -5,6 +5,7 @@ namespace App\Controller\Admin;
 use App\Admin\CloisonneParSalle;
 use App\Entity\Suivi;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Actions;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Field\AssociationField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\DateTimeField;
@@ -27,13 +28,21 @@ class SuiviCrudController extends AbstractCrudController
         return $this->lectureSeulePourStaff($actions);
     }
 
+    public function configureCrud(Crud $crud): Crud
+    {
+        return $crud
+            ->setEntityLabelInSingular('entite.suivi')
+            ->setEntityLabelInPlural('entite.suivis');
+    }
+
     public function configureFields(string $pageName): iterable
     {
         return [
-            IdField::new('id')->hideOnForm(),
-            AssociationField::new('utilisateur', 'Utilisateur suivi'),
-            AssociationField::new('salle', 'Salle autorisée'),
-            DateTimeField::new('creeLe', 'Autorisé le')->hideOnForm(),
+
+            IdField::new('id', 'ID')->hideOnForm(),
+            AssociationField::new('utilisateur', 'champ.utilisateur_suivi'),
+            AssociationField::new('salle', 'champ.salle_autorisee'),
+            DateTimeField::new('creeLe', 'champ.autorise_le')->hideOnForm(),
         ];
     }
 }
