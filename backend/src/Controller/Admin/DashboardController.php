@@ -5,7 +5,7 @@ namespace App\Controller\Admin;
 use App\Entity\Ouverture;
 use App\Entity\Salle;
 use App\Entity\Utilisateur;
-use App\Enum\StatutOuverture;
+use App\Entity\Enum\StatutOuverture;
 use Doctrine\ORM\EntityManagerInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminDashboard;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Dashboard;
