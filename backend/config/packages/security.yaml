@@ -55,8 +55,9 @@ security:
               path: ^/api/auth/(login|register|refresh|password-reset)$,
               roles: PUBLIC_ACCESS,
           }
+        # Lecture publique : salles, plan, lignes, propriétés et contests
         - {
-              path: ^/api/(salles|ouvertures),
+              path: '^/api/(salles(/\d+(/plan)?)?|lignes(/\d+)?|proprietes|contests(/\d+(/lignes)?)?)$',
               methods: [GET],
               roles: PUBLIC_ACCESS,
           }

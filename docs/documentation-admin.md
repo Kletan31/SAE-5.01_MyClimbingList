@@ -128,6 +128,11 @@ Le backoffice (EasyAdmin) est accessible sous `/admin`. Il permet de gérer :
 2. Mettre à jour les dépendances : `composer install`.
 3. Appliquer les nouvelles migrations : `php bin/console doctrine:migrations:migrate`.
 4. Vider le cache : `php bin/console cache:clear`.
+
+**Tâche planifiée** : le classement Alti Ligue est calculé une fois par jour. Sur le serveur, ajouter une tâche cron, par exemple à 3h :
+```
+0 3 * * * cd /chemin/vers/backend && php bin/console app:classement:calculer --env=prod
+```
 > À compléter : procédure de mise à jour de l'application mobile (**Front**).
  
 ### 2.4 Sauvegardes

@@ -9,7 +9,6 @@ use Doctrine\ORM\EntityManagerInterface;
 class AuthEtProfilTest extends ApiTestCase
 {
     private const EMAIL = 'a@test.fr';
-    private const MOT_DE_PASSE = 'secret-12345';
     private const ROUTE_LOGIN = '/api/auth/login';
     private const ROUTE_ME = '/api/me';
 
