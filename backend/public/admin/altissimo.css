@@ -1,0 +1,181 @@
+/*
+ * Thème du back-office aux couleurs d'Altissimo (orange et bleu nuit, comme l'appli).
+ * EasyAdmin range ses styles dans des @layer : ces règles hors couche passent devant.
+ * Tout le thème repose sur --ea-primary ; les nuances en sont dérivées par EasyAdmin.
+ */
+
+:root {
+    --mcl-orange: #f08000;
+    --mcl-bleu-nuit: #1b2f55;
+    --mcl-bleu: #3f51a3;
+    /* barres des graphiques : validé en clair (#fff) et en sombre (#171717) */
+    --mcl-graph: #e07000;
+
+    --ea-primary: var(--mcl-bleu-nuit);
+    --ea-primary-foreground: #fff;
+    --ea-radius: 0.375rem;
+
+    /* barre latérale bleu nuit, élément actif souligné en orange */
+    --sidebar-bg: var(--mcl-bleu-nuit);
+    --sidebar-border-color: #142342;
+    --sidebar-logo-color: #fff;
+    --sidebar-menu-color: #d5dcec;
+    --sidebar-menu-icon-color: #9fb0d4;
+    --sidebar-menu-header-color: #8a9cc4;
+    --sidebar-menu-submenu-color: #c4cde3;
+    --sidebar-menu-hover-color: #fff;
+    --sidebar-item-hover-bg: rgb(255 255 255 / 0.08);
+    --sidebar-item-icon-tile-hover-bg: rgb(255 255 255 / 0.12);
+    --sidebar-menu-active-item-bg: rgb(240 128 0 / 0.18);
+    --sidebar-menu-active-item-color: #fff;
+    --sidebar-menu-badge-bg: rgb(255 255 255 / 0.12);
+    --sidebar-menu-badge-color: #d5dcec;
+}
+
+body.ea-dark-scheme {
+    /* en sombre, l'orange devient la couleur d'accent ; texte sombre dessus */
+    --ea-primary: var(--mcl-orange);
+    --ea-primary-foreground: #1b1b1f;
+    --text-on-primary: #1b1b1f;
+
+    --sidebar-bg: #0f1b33;
+    --sidebar-border-color: #0a1326;
+}
+
+/* --- Logo ---------------------------------------------------------------- */
+.mcl-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+}
+.mcl-logo svg { flex: none; }
+.mcl-logo b { color: var(--mcl-orange); font-weight: 700; }
+
+/* repère orange sur l'élément actif du menu */
+.ea .menu-item.active > .menu-item-contents {
+    box-shadow: inset 3px 0 0 var(--mcl-orange);
+}
+
+/* --- Tableau de bord ------------------------------------------------------ */
+.mcl-filtres {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+}
+.mcl-filtres .form-select { width: auto; }
+.mcl-perimetre { color: var(--text-muted); font-size: 0.875rem; margin-left: auto; }
+
+.mcl-tuiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+.mcl-tuile {
+    background: var(--content-bg, #fff);
+    border: 1px solid var(--border-color, #e2e8f0);
+    border-radius: var(--border-radius-lg);
+    padding: 1rem 1.125rem;
+    border-top: 3px solid var(--mcl-orange);
+}
+.mcl-tuile-libelle { font-size: 0.8125rem; color: var(--text-muted); display: flex; gap: 0.4rem; align-items: center; }
+.mcl-tuile-valeur { font-size: 1.9rem; font-weight: 700; line-height: 1.2; margin-top: 0.25rem; font-variant-numeric: tabular-nums; }
+.mcl-tuile-delta { font-size: 0.8125rem; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.mcl-tuile-delta .hausse { color: var(--color-success, #16a34a); }
+.mcl-tuile-delta .baisse { color: var(--color-danger, #dc2626); }
+
+.mcl-grille {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+.mcl-carte {
+    background: var(--content-bg, #fff);
+    border: 1px solid var(--border-color, #e2e8f0);
+    border-radius: var(--border-radius-lg);
+    padding: 1rem 1.125rem;
+    min-width: 0;
+}
+.mcl-carte h3 { font-size: 0.95rem; font-weight: 600; margin: 0 0 0.25rem; }
+.mcl-carte .mcl-sous-titre { font-size: 0.8125rem; color: var(--text-muted); margin-bottom: 0.75rem; }
+.mcl-carte details { margin-top: 0.5rem; font-size: 0.8125rem; }
+.mcl-carte details summary { color: var(--text-muted); cursor: pointer; }
+.mcl-carte table { width: 100%; margin-top: 0.5rem; font-variant-numeric: tabular-nums; }
+.mcl-carte td, .mcl-carte th { padding: 0.2rem 0.4rem; border-bottom: 1px solid var(--border-color, #e2e8f0); }
+.mcl-carte td.nombre, .mcl-carte th.nombre { text-align: right; }
+.mcl-vide { color: var(--text-muted); font-size: 0.875rem; padding: 1.5rem 0; text-align: center; }
+
+/* Histogramme vertical : une seule série, pas de légende */
+.mcl-histo {
+    --hauteur: 160px;
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: calc(var(--hauteur) + 1.5rem);
+    border-bottom: 1px solid var(--border-color, #cbd5e1);
+    padding-bottom: 0;
+}
+.mcl-histo-col {
+    position: relative;
+    flex: 1 1 0;
+    min-width: 0;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: stretch;
+    cursor: default;
+}
+.mcl-histo-barre {
+    background: var(--mcl-graph);
+    border-radius: 4px 4px 0 0;
+    min-height: 1px;
+    margin: 0 15%;
+}
+.mcl-histo-col:hover .mcl-histo-barre,
+.mcl-histo-col:focus-visible .mcl-histo-barre { filter: brightness(1.12); }
+.mcl-histo-col:hover, .mcl-histo-col:focus-visible { background: var(--ea-primary-subtle); outline: none; }
+.mcl-axe {
+    display: flex;
+    gap: 2px;
+    font-size: 0.6875rem;
+    color: var(--text-muted);
+    margin-top: 0.25rem;
+}
+.mcl-axe span { flex: 1 1 0; min-width: 0; text-align: center; overflow: hidden; white-space: nowrap; }
+
+/* Barres horizontales (classements) */
+.mcl-barres { display: grid; grid-template-columns: minmax(90px, max-content) 1fr auto; gap: 0.35rem 0.75rem; align-items: center; font-size: 0.8125rem; }
+.mcl-barres .piste { height: 14px; position: relative; }
+.mcl-barres .remplissage { height: 100%; background: var(--mcl-graph); border-radius: 0 4px 4px 0; min-width: 1px; }
+.mcl-barres .valeur { font-variant-numeric: tabular-nums; text-align: right; }
+.mcl-barres .libelle { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Infobulle commune */
+[data-bulle] { position: relative; }
+[data-bulle]:hover::after,
+[data-bulle]:focus-visible::after {
+    content: attr(data-bulle);
+    position: absolute;
+    bottom: calc(100% + 6px);
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--gray-900, #0f172a);
+    color: #fff;
+    font-size: 0.75rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+    white-space: nowrap;
+    pointer-events: none;
+    z-index: 10;
+}
+body.ea-dark-scheme [data-bulle]:hover::after,
+body.ea-dark-scheme [data-bulle]:focus-visible::after { background: #f5f5f5; color: #171717; }
+
+/* --- Page de connexion ---------------------------------------------------- */
+.page-login .main-content { border-top: 4px solid var(--mcl-orange); }

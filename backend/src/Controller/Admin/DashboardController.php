@@ -8,6 +8,7 @@ use App\Entity\Utilisateur;
 use App\Entity\Enum\StatutOuverture;
 use Doctrine\ORM\EntityManagerInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminDashboard;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Assets;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Dashboard;
 use EasyCorp\Bundle\EasyAdminBundle\Config\MenuItem;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractDashboardController;
@@ -33,7 +34,15 @@ class DashboardController extends AbstractDashboardController
     public function configureDashboard(): Dashboard
     {
         return Dashboard::new()
-            ->setTitle('My Climbing List - Administration');
+            ->setTitle($this->renderView('admin/_logo.html.twig'))
+            ->setFaviconPath('admin/favicon.svg')
+            // Mode clair / sombre : suit le système, modifiable dans le menu ⚙
+            ->setDefaultColorScheme('auto');
+    }
+
+    public function configureAssets(): Assets
+    {
+        return Assets::new()->addCssFile('admin/altissimo.css');
     }
 
     public function configureMenuItems(): iterable
