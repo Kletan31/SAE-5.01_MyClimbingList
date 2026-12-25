@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../viewmodels/home/home_viewmodel.dart' show niveauCotation;
+import '../models/cotation.dart';
 
 class GradeBadge extends StatelessWidget {
   final String? cotation;
@@ -25,7 +25,8 @@ class GradeBadge extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) => Column(mainAxisSize: MainAxisSize.min, children: [
+  Widget build(BuildContext context) =>
+      Column(mainAxisSize: MainAxisSize.min, children: [
         Container(
           width: size,
           height: size,
@@ -35,11 +36,13 @@ class GradeBadge extends StatelessWidget {
             border: Border.all(color: couleurPour(cotation), width: 2.5),
           ),
           child: Text(cotation ?? '-',
-              style: TextStyle(fontSize: fontSize, fontWeight: FontWeight.w700)),
+              style:
+                  TextStyle(fontSize: fontSize, fontWeight: FontWeight.w700)),
         ),
         if (label != null) ...[
           const SizedBox(height: 2),
-          Text(label!, style: const TextStyle(fontSize: 11, color: Colors.grey)),
+          Text(label!,
+              style: const TextStyle(fontSize: 11, color: Colors.grey)),
         ],
       ]);
 }

@@ -119,8 +119,10 @@ class _LigneSeanceCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final vm = context.read<AjoutSeanceViewModel>();
     final ligne = entree.ligne;
+    final libelleRelais =
+        ligne.typeLigne == TypeLigne.bloc ? 'Secteur' : 'Relais';
     final titre = ligne.relais != null
-        ? 'Relais: ${ligne.relais} – ${ligne.cotation}'
+        ? '$libelleRelais: ${ligne.relais} – ${ligne.cotation}'
         : ligne.cotation;
 
     return Padding(

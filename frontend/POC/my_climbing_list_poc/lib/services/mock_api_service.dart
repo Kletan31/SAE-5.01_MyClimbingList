@@ -1,9 +1,15 @@
 import 'dart:convert';
 import 'dart:math';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:my_climbing_list_poc/models/classement_model.dart';
 import 'package:my_climbing_list_poc/models/contest_model.dart';
 import 'package:my_climbing_list_poc/models/grimpe_model.dart';
 import 'package:my_climbing_list_poc/models/ligne_model.dart';
+import 'package:my_climbing_list_poc/models/participation_model.dart';
+import 'package:my_climbing_list_poc/models/top_contest_model.dart';
+import 'package:my_climbing_list_poc/models/plan_salle_model.dart';
+import 'package:my_climbing_list_poc/models/progression_model.dart';
 import 'package:my_climbing_list_poc/models/propriete_model.dart';
 import 'package:my_climbing_list_poc/models/salle_model.dart';
 import 'package:my_climbing_list_poc/models/seance_model.dart';
@@ -11,6 +17,7 @@ import 'package:my_climbing_list_poc/models/suivi_model.dart';
 import 'package:my_climbing_list_poc/models/user_model.dart';
 import 'package:my_climbing_list_poc/services/api_service.dart';
 import 'package:my_climbing_list_poc/services/api_events.dart';
+import 'package:my_climbing_list_poc/services/plan_svg_parser.dart';
 
 class MockApiService implements ApiService {
   final ApiEvents _events;
@@ -90,6 +97,50 @@ class MockApiService implements ApiService {
   @override
   Future<void> deleteSalle(int id) => _remove('salles', id);
 
+  // ---------- Plans 2D ----------
+  // Copies exactes de docs/map_data/maps/ (voir assets/plans/README.md)
+  static const _dossierPlans = 'assets/plans/';
+  final Map<String, Future<PlanSalle>> _plans = {};
+
+  @override
+  Future<PlanSalle?> getPlanSalle(int salleId) async {
+    final salle = await getSalle(salleId);
+    if (salle == null) throw StateError('salles/$salleId introuvable');
+    final fichier = salle.plan;
+    if (fichier == null) return null;
+    return _plans[fichier] ??= _chargerPlan(fichier);
+  }
+
+  Future<PlanSalle> _chargerPlan(String fichier) async {
+    final String svg;
+    try {
+      svg = await rootBundle.loadString('$_dossierPlans$fichier');
+    } on FlutterError catch (e) {
+      _plans.remove(fichier); // permet un nouvel essai
+      throw StateError('Plan $fichier introuvable : ${e.message}');
+    }
+    try {
+      // parsing XML d'environ 100 ko : hors du thread UI
+      return await compute(PlanSvgParser.parser, svg);
+    } catch (_) {
+      _plans.remove(fichier);
+      rethrow;
+    }
+  }
+
+  // ---------- Progression ----------
+  @override
+  Future<List<ProgressionSalle>> getProgressions({required int userId}) async {
+    final seanceIds =
+        (await getSeances(userId: userId)).map((s) => s.idSeance).toSet();
+    final grimpes = (await getGrimpes())
+        .where((g) => seanceIds.contains(g.idSeance));
+    return ProgressionSalle.calculer(
+      lignes: await getLignes(),
+      grimpesUtilisateur: grimpes,
+    );
+  }
+
   // ---------- Lignes ----------
   Future<Ligne> _ligneFromJson(Map<String, dynamic> json) async {
     final proprieteId = json['propriete_id'] as int;
@@ -161,6 +212,22 @@ class MockApiService implements ApiService {
     _notifier('suivis');
   }
 
+  @override
+  Future<int?> getFavori({required int userId}) async {
+    final favori = await _find('favoris', userId, idKey: 'id_utilisateur');
+    return favori?['id_salle'] as int?;
+  }
+
+  @override
+  Future<void> setFavori({required int userId, required int? salleId}) async {
+    final favoris = await _table('favoris')
+      ..removeWhere((r) => r['id_utilisateur'] == userId);
+    if (salleId != null) {
+      favoris.add({'id_utilisateur': userId, 'id_salle': salleId});
+    }
+    _notifier('favoris');
+  }
+
   // ---------- Users ----------
   @override
   Future<List<User>> getUsers() async =>
@@ -208,6 +275,60 @@ class MockApiService implements ApiService {
 
   @override
   Future<void> deleteContest(int id) => _remove('contests', id);
+
+  // ---------- Participations / tops ----------
+  bool _du(Map<String, dynamic> r, int contestId, int salleId) =>
+      r['id_contest'] == contestId && r['id_salle'] == salleId;
+
+  @override
+  Future<List<Participation>> getParticipations(
+          int contestId, int salleId) async =>
+      (await _table('participations'))
+          .where((r) => _du(r, contestId, salleId))
+          .map(Participation.fromJson)
+          .toList();
+
+  // Une seule inscription par grimpeur, contest et salle
+  @override
+  Future<Participation> createParticipation(Participation p) async {
+    final rows = await _table('participations');
+    rows.removeWhere(
+        (r) => _du(r, p.idContest, p.idSalle) && r['id_user'] == p.idUser);
+    rows.add(p.toJson());
+    _notifier('participations');
+    return p;
+  }
+
+  @override
+  Future<List<TopContest>> getTops(int contestId, int salleId) async =>
+      (await _table('tops'))
+          .where((r) => _du(r, contestId, salleId))
+          .map(TopContest.fromJson)
+          .toList();
+
+  @override
+  Future<void> addTop(TopContest t) async {
+    await removeTop(t); // pas de doublon
+    (await _table('tops')).add(t.toJson());
+    _notifier('tops');
+  }
+
+  @override
+  Future<void> removeTop(TopContest t) async {
+    (await _table('tops')).removeWhere((r) =>
+        _du(r, t.idContest, t.idSalle) &&
+        r['id_user'] == t.idUser &&
+        r['id_ligne'] == t.idLigne);
+    _notifier('tops');
+  }
+
+  @override
+  Future<List<Classement>> getClassement(TypeLigne type) async =>
+      (await _table('classements'))
+          .map(Classement.fromJson)
+          .where((c) => c.type == type)
+          .toList()
+        ..sort((a, b) => a.rang.compareTo(b.rang));
 
   // ---------- Séances ----------
   @override

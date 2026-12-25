@@ -1,15 +1,11 @@
 import 'package:flutter/foundation.dart';
+import 'package:my_climbing_list_poc/models/cotation.dart';
 import 'package:my_climbing_list_poc/models/ligne_model.dart';
 import 'package:my_climbing_list_poc/models/user_model.dart';
 import 'package:my_climbing_list_poc/services/api_events.dart';
 import 'package:my_climbing_list_poc/services/api_service.dart';
-import 'package:my_climbing_list_poc/viewmodels/home/home_viewmodel.dart';
-
-// POC : pas d'authentification, on prend l'utilisateur 1
-// TODO(auth): même constante que dans home_viewmodel.dart. À remplacer par
-// l'id de l'utilisateur connecté (voir le TODO(auth) de home_viewmodel.dart),
-// puis supprimer cette constante.
-const int _userId = 1;
+import 'package:my_climbing_list_poc/viewmodels/home/home_viewmodel.dart'
+    show LigneGrimpee;
 
 // Nombre de tops et de flashs sur un ensemble de lignes grimpées.
 class StatsGrimpe {
@@ -60,11 +56,11 @@ class AccountViewModel extends ChangeNotifier {
       notifyListeners();
     }
     try {
-      user = await _api.getUser(_userId);
+      user = await _api.getUser(idUtilisateurCourant);
       final salles = await _api.getSalles();
       _nomsSalles = {for (final s in salles) s.id: s.nom};
       final lignes = {for (final l in await _api.getLignes()) l.id: l};
-      final seances = await _api.getSeances(userId: _userId);
+      final seances = await _api.getSeances(userId: idUtilisateurCourant);
       nbSeances = seances.length;
       final ids = {for (final s in seances) s.idSeance};
       // TODO(perf): filtrer côté API (getGrimpes(userId: ...)) au lieu de
@@ -103,11 +99,9 @@ class AccountViewModel extends ChangeNotifier {
   // comment une voie a été grimpée. Il faut ajouter un champ (ex. "mode" :
   // moulinette / tete) sur `grimpe`, dans data.json, Grimpe et le backend.
   // En attendant : tout est compté en tete, moulinette reste à 0.
+  // En mode Bloc, seul `tete` est affiché (pas de distinction).
   StatsGrimpe get moulinette => const StatsGrimpe();
   StatsGrimpe get tete => _stats(_itemsType);
-
-  // Stats affichées en mode Bloc (pas de distinction moulinette / tete)
-  StatsGrimpe get bloc => _stats(_itemsType);
 
   // Salle où l'utilisateur a grimpé le plus de lignes de ce type
   String? get salleFavorite {

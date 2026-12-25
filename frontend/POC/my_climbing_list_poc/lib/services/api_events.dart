@@ -1,6 +1,17 @@
 import 'dart:async';
 
-enum Ressource { salles, lignes, users, suivis, contests, seance, grimpe }
+enum Ressource {
+  salles,
+  lignes,
+  users,
+  suivis,
+  favoris,
+  contests,
+  participations,
+  tops,
+  seance,
+  grimpe
+}
 
 class ApiEvents {
   // broadcast : plusieurs viewmodels peuvent écouter en même temps

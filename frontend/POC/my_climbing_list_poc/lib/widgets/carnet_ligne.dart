@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:my_climbing_list_poc/models/grimpe_model.dart';
 import 'package:my_climbing_list_poc/models/ligne_model.dart';
+import 'package:my_climbing_list_poc/theme/app_theme.dart';
 import 'package:my_climbing_list_poc/widgets/grade_badge.dart';
 import 'package:my_climbing_list_poc/widgets/tags_ligne.dart';
 
@@ -58,7 +59,8 @@ class _CarnetLigneTileState extends State<CarnetLigneTile> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    _date(context, widget.date),
+                    MaterialLocalizations.of(context)
+                        .formatMediumDate(widget.date),
                     style: const TextStyle(
                         fontSize: 18, fontWeight: FontWeight.w700),
                   ),
@@ -78,10 +80,10 @@ class _CarnetLigneTileState extends State<CarnetLigneTile> {
                 children: [
                   if (widget.grimpe.top > 0)
                     const Icon(LucideIcons.arrowUp,
-                        color: Color(0xFFA8D63B), size: 27),
+                        color: AppTheme.couleurTop, size: 27),
                   if (widget.grimpe.flash)
                     const Icon(LucideIcons.zap,
-                        color: Color(0xFFFFA800), size: 25),
+                        color: AppTheme.couleurFlash, size: 25),
                 ],
               ),
             ),
@@ -102,7 +104,7 @@ class _CarnetLigneTileState extends State<CarnetLigneTile> {
   Widget _details() => Container(
         height: 38,
         padding: const EdgeInsets.symmetric(horizontal: 16),
-        color: const Color(0xFFF7F7F7),
+        color: AppTheme.fondDetails,
         child: Row(
           children: [
             Expanded(
@@ -116,25 +118,13 @@ class _CarnetLigneTileState extends State<CarnetLigneTile> {
                 CouleurLigne(couleur: widget.ligne.couleur),
               ]),
             ),
-            _DetailValue(
-              label: _labels.montee,
-              value: widget.grimpe.montee,
-            ),
+            _DetailValue(label: 'Montée', value: widget.grimpe.montee),
             const SizedBox(width: 28),
-            _DetailValue(
-              label: _labels.top,
-              value: widget.grimpe.top,
-            ),
+            _DetailValue(label: 'Top', value: widget.grimpe.top),
           ],
         ),
       );
-
-  String _date(BuildContext context, DateTime date) =>
-      MaterialLocalizations.of(context).formatMediumDate(date);
-
 }
-
-const _labels = (montee: 'Montée', top: 'Top');
 
 class _DetailValue extends StatelessWidget {
   final String label;
