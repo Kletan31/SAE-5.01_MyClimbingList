@@ -1,0 +1,180 @@
+[
+    {
+        "id": 1,
+        "nom": "Voie Intermédiaire",
+        "type": "voie",
+        "description": "Contest permanent des voies 5e degré (5a à 5c+)",
+        "id_salles": [],
+        "cotation_min": "5a",
+        "cotation_max": "5c+"
+    },
+    {
+        "id": 2,
+        "nom": "Bloc Intermédiaire",
+        "type": "bloc",
+        "description": "Contest permanent des blocs 5e degré (5A à 5C+)",
+        "id_salles": [],
+        "cotation_min": "5A",
+        "cotation_max": "5C+"
+    },
+    {
+        "id": 3,
+        "nom": "Voie Confirmé",
+        "type": "voie",
+        "description": "Contest permanent des voies 6e degré (6a à 6c+)",
+        "id_salles": [],
+        "cotation_min": "6a",
+        "cotation_max": "6c+"
+    },
+    {
+        "id": 4,
+        "nom": "Bloc Confirmé",
+        "type": "bloc",
+        "description": "Contest permanent des blocs 6e degré (6A à 6C+)",
+        "id_salles": [],
+        "cotation_min": "6A",
+        "cotation_max": "6C+"
+    },
+    {
+        "id": 5,
+        "nom": "Voie Expert",
+        "type": "voie",
+        "description": "Contest permanent des voies 7e degré (7a à 7c+)",
+        "id_salles": [],
+        "cotation_min": "7a",
+        "cotation_max": "7c+"
+    },
+    {
+        "id": 6,
+        "nom": "Bloc Expert",
+        "type": "bloc",
+        "description": "Contest permanent des blocs 7e degré (7A à 7C+)",
+        "id_salles": [],
+        "cotation_min": "7A",
+        "cotation_max": "7C+"
+    },
+    {
+        "id": 7,
+        "nom": "Open d'automne",
+        "type": "voie",
+        "description": null,
+        "id_salles": [
+            1,
+            2
+        ],
+        "date_debut": "2026-11-15",
+        "date_fin": "2026-11-16",
+        "id_lignes": [
+            3,
+            4,
+            5,
+            8,
+            9
+        ]
+    },
+    {
+        "id": 8,
+        "nom": "Contest de décembre",
+        "type": "bloc",
+        "description": "5 essais max\/bloc",
+        "id_salles": [
+            3
+        ],
+        "date_debut": "2026-12-01",
+        "date_fin": "2026-12-15",
+        "id_lignes": [
+            16,
+            17,
+            18
+        ]
+    },
+    {
+        "id": 9,
+        "nom": "alti academi 13-18 ans",
+        "type": "voie",
+        "description": null,
+        "id_salles": [
+            4
+        ],
+        "date_debut": "2026-12-18",
+        "date_fin": "2026-12-18",
+        "payant": true,
+        "id_lignes": [
+            307,
+            311,
+            306,
+            303,
+            302
+        ]
+    },
+    {
+        "id": 10,
+        "nom": "alti academi 9-12 ans",
+        "type": "voie",
+        "description": null,
+        "id_salles": [
+            4
+        ],
+        "date_debut": "2026-12-18",
+        "date_fin": "2026-12-18",
+        "payant": true,
+        "id_lignes": [
+            307,
+            311,
+            306,
+            303,
+            302
+        ]
+    },
+    {
+        "id": 11,
+        "nom": "Contest jeudi soir",
+        "type": "bloc",
+        "description": "5 essais max\/bloc",
+        "id_salles": [
+            4
+        ],
+        "date_debut": "2026-11-12",
+        "date_fin": "2026-11-12",
+        "id_lignes": [
+            371,
+            370,
+            372,
+            376
+        ]
+    },
+    {
+        "id": 12,
+        "nom": "Contest mardi soir S5",
+        "type": "bloc",
+        "description": "5 essais max\/bloc",
+        "id_salles": [
+            4
+        ],
+        "date_debut": "2026-11-03",
+        "date_fin": "2026-11-03",
+        "id_lignes": [
+            371,
+            370,
+            372,
+            376
+        ]
+    },
+    {
+        "id": 13,
+        "nom": "Contest mardi soir S4",
+        "type": "bloc",
+        "description": "5 essais max\/bloc",
+        "id_salles": [
+            4
+        ],
+        "date_debut": "2026-10-27",
+        "date_fin": "2026-10-27",
+        "id_lignes": [
+            371,
+            370,
+            372,
+            376
+        ]
+    }
+]

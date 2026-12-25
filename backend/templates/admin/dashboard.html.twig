@@ -1,50 +1,220 @@
 {% extends '@EasyAdmin/page/content.html.twig' %}
 
-{% block page_title %}Tableau de bord{% endblock %}
+{% block content_title %}{{ 'dashboard.titre'|trans }}{% endblock %}
 
-{% block content_header %}
-    <h1 class="title">
-        <i class="fas fa-tachometer-alt"></i> Tableau de bord
-    </h1>
-{% endblock %}
+{% macro delta(chiffre) %}
+    {% if chiffre.precedent is not null %}
+        {% set ecart = chiffre.valeur - chiffre.precedent %}
+        <div class="mcl-tuile-delta">
+            {% if ecart > 0 %}<span class="hausse">▲ +{{ ecart|number_format(0, ',', ' ') }}</span>
+            {% elseif ecart < 0 %}<span class="baisse">▼ {{ ecart|number_format(0, ',', ' ') }}</span>
+            {% else %}<span>=</span>{% endif %}
+            {{ 'dashboard.vs_periode_precedente'|trans }}
+        </div>
+    {% endif %}
+{% endmacro %}
+
+{% macro ligne(l) %}
+    <span style="display:inline-block;width:.7rem;height:.7rem;border-radius:2px;vertical-align:middle;background:{{ l.couleur_hex ?: '#999' }};border:1px solid rgb(0 0 0 / .2)"></span>
+    <a href="{{ path('admin_ouverture_detail', {entityId: l.id}) }}">{{ ('type.' ~ l.type)|trans }} {{ l.cotation }}</a>
+    <span class="text-muted">· {{ l.salle }}{% if l.secteur %} · {{ l.secteur }}{% elseif l.relais %} · R{{ l.relais }}{% endif %}</span>
+{% endmacro %}
 
 {% block main %}
-    <div class="row">
-        <div class="col-lg-3 col-md-6">
-            <div class="card text-white bg-primary mb-3">
-                <div class="card-body text-center">
-                    <i class="fas fa-building fa-3x mb-2"></i>
-                    <h2>{{ nbSalles }}</h2>
-                    <p class="card-text">Salles</p>
-                </div>
+    {% import _self as m %}
+
+    {# --- Filtres ---------------------------------------------------------- #}
+    <form method="get" class="mcl-filtres" action="{{ path('admin') }}">
+        <label class="visually-hidden" for="periode">{{ 'dashboard.periode'|trans }}</label>
+        <select id="periode" name="periode" class="form-select form-select-sm" onchange="this.form.submit()">
+            {% for p in periodes %}
+                <option value="{{ p }}" {{ p == periode ? 'selected' }}>{{ 'dashboard.derniers_jours'|trans({'%n%': p}) }}</option>
+            {% endfor %}
+        </select>
+
+        {% if salles_proposees|length > 1 %}
+            <label class="visually-hidden" for="salle">{{ 'dashboard.salle'|trans }}</label>
+            <select id="salle" name="salle" class="form-select form-select-sm" onchange="this.form.submit()">
+                <option value="">{{ (est_direction ? 'dashboard.toutes_les_salles' : 'dashboard.toutes_mes_salles')|trans }}</option>
+                {% for s in salles_proposees %}
+                    <option value="{{ s.id }}" {{ salle_choisie and salle_choisie.id == s.id ? 'selected' }}>{{ s.nom }}</option>
+                {% endfor %}
+            </select>
+        {% endif %}
+        <noscript><button class="btn btn-sm btn-secondary">{{ 'dashboard.appliquer'|trans }}</button></noscript>
+
+        <span class="mcl-perimetre">
+            {{ debut|date('d/m/Y') }} – {{ fin|date('d/m/Y') }} ·
+            {% if salle_choisie %}{{ salle_choisie.nom }}
+            {% elseif est_direction %}{{ 'dashboard.toutes_les_salles'|trans }}
+            {% else %}{{ salles_proposees|map(s => s.nom)|join(', ') ?: 'dashboard.aucune_salle'|trans }}{% endif %}
+        </span>
+    </form>
+
+    {# --- Chiffres clés ------------------------------------------------------ #}
+    {% set icones = {
+        grimpeurs_actifs: 'fa-user-group', seances: 'fa-calendar-check', tops: 'fa-flag-checkered',
+        nouveaux_inscrits: 'fa-user-plus', nouveaux_partages: 'fa-share-nodes',
+        nouvelles_lignes: 'fa-route', lignes_actives: 'fa-mountain'
+    } %}
+    <div class="mcl-tuiles">
+        {% for cle, chiffre in chiffres %}
+            <div class="mcl-tuile">
+                <div class="mcl-tuile-libelle"><i class="fa-solid {{ icones[cle] ?? 'fa-chart-simple' }}" aria-hidden="true"></i> {{ ('dashboard.chiffre.' ~ cle)|trans }}</div>
+                <div class="mcl-tuile-valeur">{{ chiffre.valeur|number_format(0, ',', ' ') }}</div>
+                {{ m.delta(chiffre) }}
             </div>
-        </div>
-        <div class="col-lg-3 col-md-6">
-            <div class="card text-white bg-success mb-3">
-                <div class="card-body text-center">
-                    <i class="fas fa-route fa-3x mb-2"></i>
-                    <h2>{{ nbOuvertures }}</h2>
-                    <p class="card-text">Ouvertures</p>
+        {% endfor %}
+    </div>
+
+    {# --- Activité par semaine ---------------------------------------------- #}
+    <div class="mcl-grille">
+        {% for serie in ['seances', 'grimpeurs'] %}
+            {% set maxi = max(semaines|map(s => attribute(s, serie))|merge([1])) %}
+            <section class="mcl-carte">
+                <h3>{{ ('dashboard.graph.' ~ serie ~ '_semaine')|trans }}</h3>
+                <div class="mcl-sous-titre">{{ 'dashboard.douze_semaines'|trans }}</div>
+                <div class="mcl-histo" role="img" aria-label="{{ ('dashboard.graph.' ~ serie ~ '_semaine')|trans }}">
+                    {% for s in semaines %}
+                        {% set v = attribute(s, serie) %}
+                        <div class="mcl-histo-col" tabindex="0"
+                             data-bulle="{{ 'dashboard.semaine_du'|trans({'%date%': s.semaine|date('d/m')}) }} : {{ v }}">
+                            <div class="mcl-histo-barre" style="height: {{ (v / maxi * 100)|round(1) }}%"></div>
+                        </div>
+                    {% endfor %}
                 </div>
-            </div>
-        </div>
-        <div class="col-lg-3 col-md-6">
-            <div class="card text-white bg-info mb-3">
-                <div class="card-body text-center">
-                    <i class="fas fa-check-circle fa-3x mb-2"></i>
-                    <h2>{{ nbOuverturesActives }}</h2>
-                    <p class="card-text">Ouvertures actives</p>
+                <div class="mcl-axe">
+                    {% for s in semaines %}<span>{{ loop.index is odd ? s.semaine|date('d/m') : '' }}</span>{% endfor %}
                 </div>
+                <details>
+                    <summary>{{ 'dashboard.voir_tableau'|trans }}</summary>
+                    <table>
+                        <thead><tr><th>{{ 'dashboard.semaine'|trans }}</th><th class="nombre">{{ ('dashboard.chiffre.' ~ (serie == 'seances' ? 'seances' : 'grimpeurs_actifs'))|trans }}</th></tr></thead>
+                        <tbody>
+                            {% for s in semaines %}<tr><td>{{ s.semaine|date('d/m/Y') }}</td><td class="nombre">{{ attribute(s, serie) }}</td></tr>{% endfor %}
+                        </tbody>
+                    </table>
+                </details>
+            </section>
+        {% endfor %}
+    </div>
+
+    {# --- Habitudes et niveaux ---------------------------------------------- #}
+    <div class="mcl-grille">
+        <section class="mcl-carte">
+            <h3>{{ 'dashboard.graph.jours'|trans }}</h3>
+            <div class="mcl-sous-titre">{{ 'dashboard.sur_la_periode'|trans }}</div>
+            {% set maxi = max(jours|merge([1])) %}
+            <div class="mcl-histo" role="img" aria-label="{{ 'dashboard.graph.jours'|trans }}">
+                {% for j, v in jours %}
+                    <div class="mcl-histo-col" tabindex="0" data-bulle="{{ ('jour.' ~ j)|trans }} : {{ v }}">
+                        <div class="mcl-histo-barre" style="height: {{ (v / maxi * 100)|round(1) }}%"></div>
+                    </div>
+                {% endfor %}
             </div>
-        </div>
-        <div class="col-lg-3 col-md-6">
-            <div class="card text-white bg-warning mb-3">
-                <div class="card-body text-center">
-                    <i class="fas fa-users fa-3x mb-2"></i>
-                    <h2>{{ nbUtilisateurs }}</h2>
-                    <p class="card-text">Utilisateurs</p>
+            <div class="mcl-axe">{% for j, v in jours %}<span>{{ ('jour_court.' ~ j)|trans }}</span>{% endfor %}</div>
+            <details>
+                <summary>{{ 'dashboard.voir_tableau'|trans }}</summary>
+                <table><tbody>{% for j, v in jours %}<tr><td>{{ ('jour.' ~ j)|trans }}</td><td class="nombre">{{ v }}</td></tr>{% endfor %}</tbody></table>
+            </details>
+        </section>
+
+        <section class="mcl-carte">
+            <h3>{{ 'dashboard.graph.niveaux'|trans }}</h3>
+            <div class="mcl-sous-titre">{{ 'dashboard.graph.niveaux_aide'|trans }}</div>
+            {% if niveaux is empty %}
+                <div class="mcl-vide">{{ 'dashboard.aucune_donnee'|trans }}</div>
+            {% else %}
+                {% set maxi = max(niveaux|merge([1])) %}
+                <div class="mcl-histo" role="img" aria-label="{{ 'dashboard.graph.niveaux'|trans }}">
+                    {% for niveau, v in niveaux %}
+                        <div class="mcl-histo-col" tabindex="0" data-bulle="{{ niveau }} : {{ v }} tops">
+                            <div class="mcl-histo-barre" style="height: {{ (v / maxi * 100)|round(1) }}%"></div>
+                        </div>
+                    {% endfor %}
                 </div>
-            </div>
-        </div>
+                <div class="mcl-axe">{% for niveau, v in niveaux %}<span>{{ niveau }}</span>{% endfor %}</div>
+                <details>
+                    <summary>{{ 'dashboard.voir_tableau'|trans }}</summary>
+                    <table><tbody>{% for niveau, v in niveaux %}<tr><td>{{ niveau }}</td><td class="nombre">{{ v }}</td></tr>{% endfor %}</tbody></table>
+                </details>
+            {% endif %}
+        </section>
+    </div>
+
+    {# --- Salles et lignes -------------------------------------------------- #}
+    <div class="mcl-grille">
+        {% if par_salle is not empty %}
+            <section class="mcl-carte">
+                <h3>{{ 'dashboard.graph.salles'|trans }}</h3>
+                <div class="mcl-sous-titre">{{ 'dashboard.sur_la_periode'|trans }}</div>
+                {% set maxi = max(par_salle|map(s => s.seances)|merge([1])) %}
+                <div class="mcl-barres">
+                    {% for s in par_salle %}
+                        <span class="libelle" title="{{ s.nom }}">{{ s.nom }}</span>
+                        <span class="piste" data-bulle="{{ s.nom }} : {{ s.seances }}" tabindex="0"><span class="remplissage" style="display:block;width: {{ (s.seances / maxi * 100)|round(1) }}%"></span></span>
+                        <span class="valeur">{{ s.seances|number_format(0, ',', ' ') }}</span>
+                    {% endfor %}
+                </div>
+            </section>
+        {% endif %}
+
+        <section class="mcl-carte">
+            <h3>{{ 'dashboard.populaires'|trans }}</h3>
+            <div class="mcl-sous-titre">{{ 'dashboard.sur_la_periode'|trans }}</div>
+            {% if populaires is empty %}
+                <div class="mcl-vide">{{ 'dashboard.aucune_donnee'|trans }}</div>
+            {% else %}
+                <table>
+                    <thead><tr><th>{{ 'dashboard.ligne'|trans }}</th><th class="nombre">Tops</th><th class="nombre">{{ 'dashboard.grimpeurs'|trans }}</th></tr></thead>
+                    <tbody>
+                        {% for l in populaires %}
+                            <tr><td>{{ m.ligne(l) }}</td><td class="nombre">{{ l.tops }}</td><td class="nombre">{{ l.grimpeurs }}</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% endif %}
+        </section>
+
+        <section class="mcl-carte">
+            <h3>{{ 'dashboard.a_renouveler'|trans }}</h3>
+            <div class="mcl-sous-titre">{{ 'dashboard.a_renouveler_aide'|trans }}</div>
+            {% if a_renouveler is empty %}
+                <div class="mcl-vide">{{ 'dashboard.aucune_donnee'|trans }}</div>
+            {% else %}
+                <table>
+                    <thead><tr><th>{{ 'dashboard.ligne'|trans }}</th><th>{{ 'dashboard.ouverte_le'|trans }}</th><th class="nombre">{{ 'dashboard.passages'|trans }}</th></tr></thead>
+                    <tbody>
+                        {% for l in a_renouveler %}
+                            <tr><td>{{ m.ligne(l) }}</td><td>{{ l.date_creation|date('d/m/Y') }}</td><td class="nombre">{{ l.passages }}</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% endif %}
+        </section>
+
+        <section class="mcl-carte">
+            <h3>{{ 'dashboard.contests'|trans }}</h3>
+            <div class="mcl-sous-titre">{{ 'dashboard.contests_aide'|trans }}</div>
+            {% if contests is empty %}
+                <div class="mcl-vide">{{ 'dashboard.aucun_contest'|trans }}</div>
+            {% else %}
+                <table>
+                    <thead><tr><th>Contest</th><th>{{ 'dashboard.dates'|trans }}</th><th class="nombre">{{ 'dashboard.inscrits'|trans }}</th></tr></thead>
+                    <tbody>
+                        {% for c in contests %}
+                            <tr>
+                                <td>
+                                    <a href="{{ path('admin_contest_detail', {entityId: c.contest.id}) }}">{{ c.contest.nom }}</a>
+                                    <span class="badge {{ c.statut == 'en_cours' ? 'badge-success' : 'badge-secondary' }}">{{ ('statut_contest.' ~ c.statut)|trans }}</span>
+                                </td>
+                                <td>{{ c.contest.dateDebut ? c.contest.dateDebut|date('d/m') ~ ' – ' }}{{ c.contest.dateFin|date('d/m') }}</td>
+                                <td class="nombre">{{ c.inscrits }}{% if c.contest.maxParticipants %} / {{ c.contest.maxParticipants }}{% endif %}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% endif %}
+        </section>
     </div>
 {% endblock %}

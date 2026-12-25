@@ -20,6 +20,7 @@ security:
         api_login:
             pattern: ^/api/auth/login$
             stateless: true
+            user_checker: App\Security\UtilisateurChecker
             json_login:
                 check_path: api_login
                 username_path: email
@@ -33,16 +34,19 @@ security:
         api:
             pattern: ^/api
             stateless: true
+            user_checker: App\Security\UtilisateurChecker
             jwt: ~
 
         main:
             lazy: true
             provider: app_user_provider
+            user_checker: App\Security\UtilisateurChecker
 
             form_login:
                 login_path: app_login
                 check_path: app_login
                 enable_csrf: true
+                default_target_path: admin
 
             logout:
                 path: app_logout
@@ -52,8 +56,9 @@ security:
               path: ^/api/auth/(login|register|refresh|password-reset)$,
               roles: PUBLIC_ACCESS,
           }
+        # Lecture publique : salles, plan, lignes, propriétés et contests
         - {
-              path: ^/api/(salles|ouvertures),
+              path: '^/api/(salles(/\d+(/plan)?)?|lignes(/\d+)?|proprietes|contests(/\d+(/lignes)?)?)$',
               methods: [GET],
               roles: PUBLIC_ACCESS,
           }
