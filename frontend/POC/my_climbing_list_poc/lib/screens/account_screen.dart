@@ -18,24 +18,19 @@ const _genres = {
 
 /// Page Paramètres : données personnelles et suppression du compte.
 class AccountScreen extends StatelessWidget {
-  final bool showHeader;
-
-  const AccountScreen({super.key, this.showHeader = true});
+  const AccountScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final body = ChangeNotifierProvider(
-      create: (context) => ParametresViewModel(
-        context.read<ApiService>(),
-        context.read<ApiEvents>(),
-      )..charger(),
-      child: const SafeArea(child: _ParametresView()),
-    );
-
-    return showHeader
-        ? Scaffold(appBar: const AppHeader(title: 'Paramètres'), body: body)
-        : body;
-  }
+  Widget build(BuildContext context) => Scaffold(
+        appBar: const AppHeader(title: 'Paramètres'),
+        body: ChangeNotifierProvider(
+          create: (context) => ParametresViewModel(
+            context.read<ApiService>(),
+            context.read<ApiEvents>(),
+          )..charger(),
+          child: const SafeArea(child: _ParametresView()),
+        ),
+      );
 }
 
 class _ParametresView extends StatelessWidget {
