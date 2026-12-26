@@ -15,6 +15,16 @@ import 'package:my_climbing_list_poc/models/user_model.dart';
 // TODO(auth): remplacer par l'id de l'utilisateur connecté.
 const int idUtilisateurCourant = 1;
 
+/// Requête refusée par le serveur, avec un message affichable à l'utilisateur
+/// (ex. 409 : nom d'utilisateur déjà pris).
+class ApiException implements Exception {
+  final String message;
+  const ApiException(this.message);
+
+  @override
+  String toString() => message;
+}
+
 abstract class ApiService {
   // Salles : GET/POST /salles, GET/PUT/DELETE /salles/{id}
   Future<List<Salle>> getSalles();

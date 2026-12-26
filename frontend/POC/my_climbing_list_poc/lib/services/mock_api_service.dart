@@ -245,6 +245,15 @@ class MockApiService implements ApiService {
 
   @override
   Future<User> updateUser(User u) async {
+    // Comme le backend (PATCH /me) : pseudo et e-mail uniques
+    final autres = (await getUsers()).where((a) => a.id != u.id);
+    if (autres.any((a) => a.nomUtilisateur == u.nomUtilisateur)) {
+      throw const ApiException("Ce nom d'utilisateur est déjà pris.");
+    }
+    if (autres.any((a) => a.mail == u.mail)) {
+      throw const ApiException(
+          'Un compte existe déjà avec cette adresse email.');
+    }
     await _replace('users', u.id, u.toJson());
     return u;
   }

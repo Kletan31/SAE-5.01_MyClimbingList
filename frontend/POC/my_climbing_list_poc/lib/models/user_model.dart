@@ -24,6 +24,23 @@ class User {
         dateInscription: DateTime.parse(j['date_inscription']),
       );
 
+  User copyWith(
+          {String? nom,
+          String? prenom,
+          String? nomUtilisateur,
+          String? mail,
+          String? genre}) =>
+      User(
+        id: id,
+        nom: nom ?? this.nom,
+        prenom: prenom ?? this.prenom,
+        nomUtilisateur: nomUtilisateur ?? this.nomUtilisateur,
+        motDePasse: motDePasse,
+        mail: mail ?? this.mail,
+        genre: genre ?? this.genre,
+        dateInscription: dateInscription,
+      );
+
   Map<String, dynamic> toJson() => {
         'id': id,
         'nom': nom,
