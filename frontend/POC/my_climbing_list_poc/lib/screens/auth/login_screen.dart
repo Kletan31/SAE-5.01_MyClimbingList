@@ -38,7 +38,7 @@ class _LoginView extends StatelessWidget {
           child: Column(
             children: [
               ChampAuth(
-                libelle: 'Courriel',
+                libelle: "Nom d'utilisateur",
                 controller: controller.email,
                 clavier: TextInputType.emailAddress,
                 autofillHints: const [
