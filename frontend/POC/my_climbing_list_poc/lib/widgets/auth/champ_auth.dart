@@ -9,6 +9,7 @@ class ChampAuth extends StatefulWidget {
   final TextInputAction action;
   final Iterable<String>? autofillHints;
   final VoidCallback? onValider;
+  final String? erreur;
 
   const ChampAuth({
     super.key,
@@ -19,6 +20,7 @@ class ChampAuth extends StatefulWidget {
     this.action = TextInputAction.next,
     this.autofillHints,
     this.onValider,
+    this.erreur,
   });
 
   @override
@@ -50,11 +52,15 @@ class _ChampAuthState extends State<ChampAuth> {
         onSubmitted: (_) => widget.onValider?.call(),
         decoration: InputDecoration(
           labelText: widget.libelle,
+          errorText: widget.erreur,
+          errorMaxLines: 3,
           filled: true,
           fillColor: couleurs.surface,
           isDense: true,
           enabledBorder: _bordure(Colors.black26),
           focusedBorder: _bordure(couleurs.primary),
+          errorBorder: _bordure(couleurs.error),
+          focusedErrorBorder: _bordure(couleurs.error),
           suffixIcon: widget.secret
               ? IconButton(
                   tooltip: _masque
