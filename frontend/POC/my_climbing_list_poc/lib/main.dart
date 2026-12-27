@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:my_climbing_list_poc/controllers/auth/session_controller.dart';
+import 'package:my_climbing_list_poc/viewmodels/auth/session_controller.dart';
 import 'package:my_climbing_list_poc/screens/auth/auth_gate.dart';
 import 'package:my_climbing_list_poc/services/api_client.dart';
 import 'package:my_climbing_list_poc/services/api_events.dart';

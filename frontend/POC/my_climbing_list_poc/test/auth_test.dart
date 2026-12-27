@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:my_climbing_list_poc/controllers/auth/session_controller.dart';
+import 'package:my_climbing_list_poc/viewmodels/auth/session_controller.dart';
 import 'package:my_climbing_list_poc/main.dart';
 import 'package:my_climbing_list_poc/screens/auth/login_screen.dart';
 import 'package:my_climbing_list_poc/screens/auth/register_screen.dart';

@@ -1,5 +1,5 @@
 import 'package:flutter/widgets.dart';
-import 'package:my_climbing_list_poc/controllers/auth/session_controller.dart';
+import 'package:my_climbing_list_poc/viewmodels/auth/session_controller.dart';
 import 'package:my_climbing_list_poc/services/api_exception.dart';
 
 /// Saisie et actions de l'écran d'inscription.

@@ -2,7 +2,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:my_climbing_list_poc/controllers/auth/session_controller.dart';
+import 'package:my_climbing_list_poc/viewmodels/auth/session_controller.dart';
 import 'package:my_climbing_list_poc/main.dart';
 import 'package:my_climbing_list_poc/services/api_client.dart';
 import 'package:my_climbing_list_poc/services/auth_service.dart';

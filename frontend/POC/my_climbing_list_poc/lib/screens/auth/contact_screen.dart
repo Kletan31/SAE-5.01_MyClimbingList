@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:my_climbing_list_poc/controllers/auth/contact_controller.dart';
+import 'package:my_climbing_list_poc/viewmodels/auth/contact_controller.dart';
 import 'package:my_climbing_list_poc/screens/auth/auth_layout.dart';
 import 'package:my_climbing_list_poc/screens/auth/register_screen.dart';
 import 'package:my_climbing_list_poc/widgets/auth/lien_auth.dart';

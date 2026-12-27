@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:my_climbing_list_poc/controllers/auth/login_controller.dart';
-import 'package:my_climbing_list_poc/controllers/auth/session_controller.dart';
+import 'package:my_climbing_list_poc/viewmodels/auth/login_controller.dart';
+import 'package:my_climbing_list_poc/viewmodels/auth/session_controller.dart';
 import 'package:my_climbing_list_poc/screens/auth/auth_layout.dart';
 import 'package:my_climbing_list_poc/screens/auth/contact_screen.dart';
 import 'package:my_climbing_list_poc/screens/auth/register_screen.dart';

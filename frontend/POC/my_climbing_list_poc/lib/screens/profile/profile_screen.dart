@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:my_climbing_list_poc/controllers/auth/session_controller.dart';
+import 'package:my_climbing_list_poc/viewmodels/auth/session_controller.dart';
 import 'package:my_climbing_list_poc/models/ligne_model.dart';
 import 'package:my_climbing_list_poc/screens/account_screen.dart';
 import 'package:my_climbing_list_poc/screens/carnet_screen.dart';
