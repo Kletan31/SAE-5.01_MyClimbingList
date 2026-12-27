@@ -114,8 +114,10 @@ class ApiClient {
     }
     final corps = json is Map ? json : const {};
     final details = corps['details'];
+    // Les erreurs 401 utilisent "message", toutes les autres "erreur".
+    final message = corps['erreur'] ?? corps['message'] ?? 'Erreur du serveur.';
     return ApiException(
-      corps['erreur']?.toString() ?? 'Erreur du serveur.',
+      '$message',
       code: reponse.statusCode,
       details: details is Map
           ? details.map((cle, valeur) => MapEntry('$cle', '$valeur'))
