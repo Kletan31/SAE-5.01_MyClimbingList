@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:my_climbing_list_poc/controllers/auth/session_controller.dart';
 import 'package:my_climbing_list_poc/models/ligne_model.dart';
 import 'package:my_climbing_list_poc/screens/account_screen.dart';
 import 'package:my_climbing_list_poc/screens/carnet_screen.dart';
@@ -78,8 +79,11 @@ class _BarreActions extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.symmetric(horizontal: 8),
         child: Row(children: [
-          // TODO(auth): déconnexion (vider l'utilisateur courant + retour login)
-          IconButton(onPressed: () {}, icon: const Icon(Icons.logout)),
+          IconButton(
+            tooltip: 'Se déconnecter',
+            onPressed: () => context.read<SessionController>().deconnecter(),
+            icon: const Icon(Icons.logout),
+          ),
           _BoutonPage(icone: Icons.fitness_center, page: const SuiviScreen()),
           const Spacer(),
           // TODO: choix de la langue (intl : fichiers .arb FR / EN / PT / ES)
