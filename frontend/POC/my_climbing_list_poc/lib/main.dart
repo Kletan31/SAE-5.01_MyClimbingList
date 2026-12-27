@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:http/http.dart' as http;
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:my_climbing_list_poc/screens/auth/login_screen.dart';
+import 'package:my_climbing_list_poc/services/api_client.dart';
 import 'package:my_climbing_list_poc/services/api_events.dart';
 import 'package:my_climbing_list_poc/services/api_service.dart';
 import 'package:my_climbing_list_poc/services/mock_api_service.dart';
@@ -26,6 +29,7 @@ void main() {
           // TODO : mock API à remplacer par HttpApiService(...)
           create: (context) => MockApiService(context.read<ApiEvents>()),
         ),
+        Provider<ApiClient>(create: (_) => ApiClient(http.Client(), const FlutterSecureStorage()),)
       ],
       child: const MyClimbingListApp(),
     ),
