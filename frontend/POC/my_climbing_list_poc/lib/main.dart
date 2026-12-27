@@ -3,10 +3,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:my_climbing_list_poc/screens/auth/login_screen.dart';
+import 'package:my_climbing_list_poc/controllers/auth/session_controller.dart';
+import 'package:my_climbing_list_poc/screens/auth/auth_gate.dart';
 import 'package:my_climbing_list_poc/services/api_client.dart';
 import 'package:my_climbing_list_poc/services/api_events.dart';
 import 'package:my_climbing_list_poc/services/api_service.dart';
+import 'package:my_climbing_list_poc/services/auth_service.dart';
 import 'package:my_climbing_list_poc/services/mock_api_service.dart';
 import 'package:my_climbing_list_poc/widgets/tab_navigator.dart';
 import 'package:provider/provider.dart';
@@ -29,7 +31,16 @@ void main() {
           // TODO : mock API à remplacer par HttpApiService(...)
           create: (context) => MockApiService(context.read<ApiEvents>()),
         ),
-        Provider<ApiClient>(create: (_) => ApiClient(http.Client(), const FlutterSecureStorage()),)
+        Provider<ApiClient>(
+          create: (_) => ApiClient(http.Client(), const FlutterSecureStorage()),
+        ),
+        Provider<AuthService>(
+          create: (context) => AuthService(context.read<ApiClient>()),
+        ),
+        ChangeNotifierProvider<SessionController>(
+          create: (context) =>
+              SessionController(context.read<AuthService>())..restaurer(),
+        ),
       ],
       child: const MyClimbingListApp(),
     ),
@@ -47,8 +58,7 @@ class MyClimbingListApp extends StatelessWidget {
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
       themeMode: ThemeMode.system,
-      // TODO(auth): ouvrir directement MainShell si un jeton valide est stocké.
-      home: const LoginScreen(),
+      home: const AuthGate(),
     );
   }
 }
