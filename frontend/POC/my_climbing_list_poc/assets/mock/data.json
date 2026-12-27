@@ -1322,12 +1322,12 @@
     {"id": 1303, "salle_id": 13, "type": "bloc", "style": "volume", "propriete_id": 1, "cotation": "6B", "couleur": "Rose", "date_creation": "2026-11-11", "relais": 6, "secteur": "Secteur 6"}
   ],
   "users": [
-    {"id": 1, "nom": "Dupont", "prenom": "Léa", "nom_utilisateur": "lea_d", "mot_de_passe": "mock1234", "mail": "lea@example.com", "genre": "F", "date_inscription": "2026-08-01"},
-    {"id": 2, "nom": "Martin", "prenom": "Xavier", "nom_utilisateur": "xouxou", "mot_de_passe": "mock1234", "mail": "xouxou@example.com", "genre": "M", "date_inscription": "2026-09-01"},
-    {"id": 3, "nom": "Bernard", "prenom": "Camille", "nom_utilisateur": "cam_grimpe", "mot_de_passe": "mock1234", "mail": "cam_grimpe@example.com", "genre": "F", "date_inscription": "2026-09-01"},
-    {"id": 4, "nom": "Petit", "prenom": "Hugo", "nom_utilisateur": "hugo_p", "mot_de_passe": "mock1234", "mail": "hugo_p@example.com", "genre": "M", "date_inscription": "2026-09-01"},
-    {"id": 5, "nom": "Durand", "prenom": "Inès", "nom_utilisateur": "ines_d", "mot_de_passe": "mock1234", "mail": "ines_d@example.com", "genre": "F", "date_inscription": "2026-09-01"},
-    {"id": 6, "nom": "Moreau", "prenom": "Tom", "nom_utilisateur": "tomtom", "mot_de_passe": "mock1234", "mail": "tomtom@example.com", "genre": "M", "date_inscription": "2026-09-01"}
+    {"id": 1, "nom": "Dupont", "prenom": "Léa", "nom_utilisateur": "lea_d", "email": "lea@example.com", "langue": "fr", "genre": "F", "date_inscription": "2026-08-01"},
+    {"id": 2, "nom": "Martin", "prenom": "Xavier", "nom_utilisateur": "xouxou", "email": "xouxou@example.com", "langue": "fr", "genre": "M", "date_inscription": "2026-09-01"},
+    {"id": 3, "nom": "Bernard", "prenom": "Camille", "nom_utilisateur": "cam_grimpe", "email": "cam_grimpe@example.com", "langue": "fr", "genre": "F", "date_inscription": "2026-09-01"},
+    {"id": 4, "nom": "Petit", "prenom": "Hugo", "nom_utilisateur": "hugo_p", "email": "hugo_p@example.com", "langue": "fr", "genre": "M", "date_inscription": "2026-09-01"},
+    {"id": 5, "nom": "Durand", "prenom": "Inès", "nom_utilisateur": "ines_d", "email": "ines_d@example.com", "langue": "fr", "genre": "F", "date_inscription": "2026-09-01"},
+    {"id": 6, "nom": "Moreau", "prenom": "Tom", "nom_utilisateur": "tomtom", "email": "tomtom@example.com", "langue": "fr", "genre": "M", "date_inscription": "2026-09-01"}
   ],
   "suivis": [
     {"id_utilisateur": 1, "id_salle": 1},
