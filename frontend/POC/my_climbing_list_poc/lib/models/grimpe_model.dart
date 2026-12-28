@@ -28,3 +28,34 @@ class Grimpe {
         'flash': flash,
       };
 }
+
+/// Grimpe saisie par l'utilisateur, pas encore enregistrée par l'API.
+///
+/// Les champs « tête » sont refusés par l'API si la ligne ne peut pas être
+/// faite en tête.
+class GrimpeSaisie {
+  final int ligneId, montee, top;
+  final bool flash;
+  final int? monteeTete, topTete;
+  final bool? flashTete;
+
+  GrimpeSaisie({
+    required this.ligneId,
+    required this.montee,
+    required this.top,
+    this.flash = false,
+    this.monteeTete,
+    this.topTete,
+    this.flashTete,
+  });
+
+  Map<String, dynamic> toJson() => {
+        'ligne_id': ligneId,
+        'montee': montee,
+        'top': top,
+        'flash': flash,
+        if (monteeTete != null) 'montee_tete': monteeTete,
+        if (topTete != null) 'top_tete': topTete,
+        if (flashTete != null) 'flash_tete': flashTete,
+      };
+}

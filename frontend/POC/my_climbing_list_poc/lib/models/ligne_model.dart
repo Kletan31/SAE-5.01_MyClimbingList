@@ -3,6 +3,16 @@ import 'package:my_climbing_list_poc/models/propriete_model.dart';
 
 enum TypeLigne { voie, bloc }
 
+/// Filtre du topo ; [valeur] est le nom attendu par l'API.
+enum StatutLigne {
+  active('actif'),
+  demontee('demonte'),
+  toutes('tous');
+
+  final String valeur;
+  const StatutLigne(this.valeur);
+}
+
 class Ligne {
   final int id, salleId;
   final int? relais;

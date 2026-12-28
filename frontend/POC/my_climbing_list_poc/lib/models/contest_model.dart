@@ -1,5 +1,16 @@
 import 'package:my_climbing_list_poc/models/ligne_model.dart';
 
+/// Statut calculé par l'API à partir des dates ; [valeur] est son nom dans l'API.
+enum StatutContest {
+  permanent('permanent'),
+  aVenir('a_venir'),
+  enCours('en_cours'),
+  termine('termine');
+
+  final String valeur;
+  const StatutContest(this.valeur);
+}
+
 class Contest {
   final int id;
   final String nom;
