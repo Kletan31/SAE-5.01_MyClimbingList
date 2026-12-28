@@ -14,8 +14,8 @@ import 'package:my_climbing_list_poc/models/top_contest_model.dart';
 import 'package:my_climbing_list_poc/models/user_model.dart';
 import 'package:my_climbing_list_poc/services/api_client.dart';
 import 'package:my_climbing_list_poc/services/api_events.dart';
+import 'package:my_climbing_list_poc/services/api_exception.dart';
 import 'package:my_climbing_list_poc/services/api_service.dart';
-import 'package:my_climbing_list_poc/services/mock_api_service.dart';
 
 class HttpApiService implements ApiService {
   final ApiClient _client;
@@ -23,11 +23,9 @@ class HttpApiService implements ApiService {
 
   HttpApiService(this._client, this._events);
 
-  @override
-  Future<List<Salle>> getSalles() async{
-    final reponse = await _client.get('/salles') as List;
-    return [for (final json in reponse) Salle.fromJson(json)];
-  }
+  // formatter les dates : AAAA-MM-JJ
+  String _formaterDate(DateTime date) =>
+      date.toIso8601String().split('T').first;
 
   @override
   Future<void> addSuivi(int salleId) {
@@ -36,7 +34,8 @@ class HttpApiService implements ApiService {
   }
 
   @override
-  Future<TopContest> addTop(int contestId, int ligneId, {bool top = true, bool? zone, int? degaines}) {
+  Future<TopContest> addTop(int contestId, int ligneId,
+      {bool top = true, bool? zone, int? degaines}) {
     // TODO: implement addTop
     throw UnimplementedError();
   }
@@ -54,9 +53,19 @@ class HttpApiService implements ApiService {
   }
 
   @override
-  Future<Seance> createSeance({int? salleId, DateTime? date, required List<GrimpeSaisie> grimpes}) {
-    // TODO: implement createSeance
-    throw UnimplementedError();
+  Future<Seance> createSeance({
+    int? salleId,
+    DateTime? date,
+    required List<GrimpeSaisie> grimpes,
+  }) async {
+    final reponse = await _client.post('/seances', {
+      if (salleId != null) 'salle_id': salleId,
+      if (date != null) 'date': _formaterDate(date),
+      'grimpes': [for (final grimpe in grimpes) grimpe.toJson()],
+    });
+    _events.notifier(Ressource.seance);
+    _events.notifier(Ressource.grimpe);
+    return Seance.fromJson(reponse);
   }
 
   @override
@@ -78,9 +87,10 @@ class HttpApiService implements ApiService {
   }
 
   @override
-  Future<void> deleteSeance(int id) {
-    // TODO: implement deleteSeance
-    throw UnimplementedError();
+  Future<void> deleteSeance(int id) async {
+    await _client.delete('/seances/$id');
+    _events.notifier(Ressource.seance);
+    _events.notifier(Ressource.grimpe);
   }
 
   @override
@@ -90,7 +100,8 @@ class HttpApiService implements ApiService {
   }
 
   @override
-  Future<List<Classement>> getClassement(TypeLigne type, {DateTime? date, int? salleId}) {
+  Future<List<Classement>> getClassement(TypeLigne type,
+      {DateTime? date, int? salleId}) {
     // TODO: implement getClassement
     throw UnimplementedError();
   }
@@ -102,7 +113,8 @@ class HttpApiService implements ApiService {
   }
 
   @override
-  Future<List<Contest>> getContests({int? salleId, TypeLigne? type, StatutContest? statut}) {
+  Future<List<Contest>> getContests(
+      {int? salleId, TypeLigne? type, StatutContest? statut}) {
     // TODO: implement getContests
     throw UnimplementedError();
   }
@@ -114,9 +126,12 @@ class HttpApiService implements ApiService {
   }
 
   @override
-  Future<List<Grimpe>> getGrimpes({int? seanceId, int? ligneId}) {
-    // TODO: implement getGrimpes
-    throw UnimplementedError();
+  Future<List<Grimpe>> getGrimpes({int? seanceId, int? ligneId}) async {
+    final reponse = await _client.get('/grimpes', filtres: {
+      if (seanceId != null) 'seance': '$seanceId',
+      if (ligneId != null) 'ligne': '$ligneId',
+    }) as List;
+    return [for (final json in reponse) Grimpe.fromJson(json)];
   }
 
   @override
@@ -126,7 +141,10 @@ class HttpApiService implements ApiService {
   }
 
   @override
-  Future<List<Ligne>> getLignes({int? salleId, TypeLigne? type, StatutLigne statut = StatutLigne.active}) {
+  Future<List<Ligne>> getLignes(
+      {int? salleId,
+      TypeLigne? type,
+      StatutLigne statut = StatutLigne.active}) {
     // TODO: implement getLignes
     throw UnimplementedError();
   }
@@ -168,9 +186,21 @@ class HttpApiService implements ApiService {
   }
 
   @override
-  Future<Salle?> getSalle(int id) {
-    // TODO: implement getSalle
-    throw UnimplementedError();
+  Future<Salle?> getSalle(int id) async {
+    try {
+      return Salle.fromJson(await _client.get('/salles/$id'));
+    } on ApiException catch (e) {
+      if (e.code == 404) {
+        return null;
+      }
+      rethrow; //relance les erreurs pour les afficher dans les viewmodels
+    }
+  }
+
+  @override
+  Future<List<Salle>> getSalles() async {
+    final reponse = await _client.get('/salles') as List;
+    return [for (final json in reponse) Salle.fromJson(json)];
   }
 
   @override
@@ -180,7 +210,8 @@ class HttpApiService implements ApiService {
   }
 
   @override
-  Future<List<Seance>> getSeances({int? salleId, DateTime? du, DateTime? au, bool avecGrimpes = true}) {
+  Future<List<Seance>> getSeances(
+      {int? salleId, DateTime? du, DateTime? au, bool avecGrimpes = true}) {
     // TODO: implement getSeances
     throw UnimplementedError();
   }
@@ -216,9 +247,9 @@ class HttpApiService implements ApiService {
   }
 
   @override
-  Future<void> setFavori(int salleId) {
-    // TODO: implement setFavori
-    throw UnimplementedError();
+  Future<void> setFavori(int salleId) async {
+    await _client.put('/salles/$salleId/favorite');
+    _events.notifier(Ressource.favoris);
   }
 
   @override
@@ -228,22 +259,37 @@ class HttpApiService implements ApiService {
   }
 
   @override
-  Future<void> updateMotDePasse({required String actuel, required String nouveau}) {
+  Future<void> updateMotDePasse(
+      {required String actuel, required String nouveau}) {
     // TODO: implement updateMotDePasse
     throw UnimplementedError();
   }
 
   @override
-  Future<User> updateProfil({String? email, String? nomUtilisateur, String? nom, String? prenom, String? genre, String? langue}) {
-    // TODO: implement updateProfil
-    throw UnimplementedError();
+  Future<User> updateProfil({
+    String? email,
+    String? nomUtilisateur,
+    String? nom,
+    String? prenom,
+    String? genre,
+    String? langue,
+  }) async {
+    final reponse = await _client.patch('/me', {
+      if (email != null) 'email': email,
+      if (nomUtilisateur != null) 'nom_utilisateur': nomUtilisateur,
+      if (nom != null) 'nom': nom,
+      if (prenom != null) 'prenom': prenom,
+      if (genre != null) 'genre': genre,
+      if (langue != null) 'langue': langue,
+    });
+    _events.notifier(Ressource.users);
+    return User.fromJson(reponse);
   }
 
   @override
-  Future<Seance> updateSeance(int id, {int? salleId, DateTime? date, List<GrimpeSaisie>? grimpes}) {
+  Future<Seance> updateSeance(int id,
+      {int? salleId, DateTime? date, List<GrimpeSaisie>? grimpes}) {
     // TODO: implement updateSeance
     throw UnimplementedError();
   }
-
-  
 }
