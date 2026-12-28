@@ -63,7 +63,7 @@ La migration de la version 1 crée 6 tables.
 ### 2.3 Sécurité
  
 - **Authentification de l'API** : jeton JWT (bundle Lexik JWT). Le jeton est envoyé dans l'en-tête `Authorization: Bearer <jeton>`.
-- **Renouvellement du jeton** (refresh token avec rotation) : prévu, pas encore implémenté.
+- **Renouvellement du jeton** : le JWT expire après 15 minutes. Lorsqu'une requête API contient l'en-tête `Authorization` et que l'utilisateur est authentifié et actif, le serveur renvoie un nouveau JWT dans l'en-tête `X-Token`. Le client doit le conserver pour la requête suivante. Si le jeton expire, une nouvelle connexion est nécessaire.
 - **Protection IDOR** : un utilisateur ne doit accéder qu'à ses propres ressources (séances, carnet) ; à vérifier endpoint par endpoint.
 - **Données sensibles** : `GET /api/me` n'expose ni le mot de passe ni les rôles (testé).
 - **Backoffice** : accès sous `/admin`, protégé par `access_control` et une hiérarchie de rôles dans `security.yaml`.
@@ -83,7 +83,7 @@ Format : JSON. Préfixe : `/api`. Documentation de conception : [`docs/backend`]
 | GET | `/api/me` | Profil de l'utilisateur connecté | Jeton requis | Implémenté |
 | GET | `/api/salles` | Liste des salles | Public | Implémenté |
 | POST | `/api/auth/register` | Création de compte | Public | Prévu |
-| POST | `/api/auth/refresh` | Renouvellement du jeton | Public | Prévu |
+| POST | `/api/auth/refresh` | Renouvellement du jeton | — | Non implémenté (renouvellement via `X-Token`) |
 | POST | `/api/auth/password-reset` | Réinitialisation du mot de passe | Public | Prévu |
 | PATCH | `/api/me` | Modification du profil | Jeton requis | Prévu |
 | GET | `/api/ouvertures` | Liste des ouvertures | À définir | Prévu |
@@ -151,7 +151,7 @@ Reste à faire :
 - créer l'implémentation HTTP de `ApiService` sur les routes de la section 2.4 ;
 - choisir le client HTTP ;
 - stocker le jeton JWT de façon sécurisée et l'envoyer dans l'en-tête `Authorization: Bearer <jeton>` ;
-- gérer l'expiration du jeton (en cohérence avec le renouvellement prévu côté API).
+- récupérer le nouveau jeton dans l'en-tête de réponse `X-Token` et gérer la reconnexion en cas d'expiration.
 
 Ces points seront documentés ici une fois décidés.
  
