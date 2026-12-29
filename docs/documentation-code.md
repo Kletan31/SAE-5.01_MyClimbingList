@@ -75,17 +75,18 @@ La migration de la version 1 crée 6 tables.
   (voter EasyAdmin) sont en pause en attendant la validation du client.
 ### 2.4 API
  
-Format : JSON. Préfixe : `/api`. Documentation de conception : [`docs/backend`](./backend).
+Format : JSON. Préfixe : `/api`. Documentation détaillée : [API V2](./backend/conception-api-v2.md).
  
 | Méthode | Route | Description | Accès | État |
 |---|---|---|---|---|
-| POST | `/api/auth/login` | Connexion, renvoie un jeton | Public | Implémenté |
+| POST | `/api/auth/login` | Connexion, renvoie un jeton et le profil (`200`) | Public | Implémenté |
 | GET | `/api/me` | Profil de l'utilisateur connecté | Jeton requis | Implémenté |
 | GET | `/api/salles` | Liste des salles | Public | Implémenté |
-| POST | `/api/auth/register` | Création de compte | Public | Prévu |
+| POST | `/api/auth/register` | Création de compte, renvoie un jeton et le profil (`201`) | Public | Implémenté |
 | POST | `/api/auth/refresh` | Renouvellement du jeton | — | Non implémenté (renouvellement via `X-Token`) |
 | POST | `/api/auth/password-reset` | Réinitialisation du mot de passe | Public | Prévu |
-| PATCH | `/api/me` | Modification du profil | Jeton requis | Prévu |
+| PATCH | `/api/me` | Modification des champs fournis, renvoie le profil mis à jour (`200`) | Jeton requis | Implémenté |
+| DELETE | `/api/me` | Désinscription du compte et retrait des partages (`204`) | Jeton requis | Implémenté |
 | GET | `/api/ouvertures` | Liste des ouvertures | À définir | Prévu |
 | GET / POST | `/api/seances` | Séances de l'utilisateur | Jeton requis | Prévu |
 | GET | `/api/carnet` | Carnet de l'utilisateur | Jeton requis | Prévu |
