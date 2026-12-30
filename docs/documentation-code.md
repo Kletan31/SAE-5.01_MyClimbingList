@@ -92,9 +92,17 @@ Format : JSON. Préfixe : `/api`. Documentation détaillée : [API V2](./backend
 | GET | `/api/lignes` | Liste des voies et blocs, filtres `salle`, `type`, `statut` (`200`, `422`) | Public | Implémenté |
 | GET | `/api/lignes/{id}` | Détail d'une ligne (`200`, `404`) | Public | Implémenté |
 | GET | `/api/proprietes` | Liste des propriétés des lignes (`200`) | Public | Implémenté |
-| GET / POST | `/api/seances` | Séances de l'utilisateur | Jeton requis | Prévu |
-| GET | `/api/carnet` | Carnet de l'utilisateur | Jeton requis | Prévu |
-| GET | `/api/grimpes` | Grimpes, avec filtres côté backend (ex. voies grimpées mais non topées) | Jeton requis | À définir (demande du front) |
+| GET | `/api/seances` | Liste des séances, filtres `salle`, `from`, `to`, `grimpes` (`200`, `422`) | Jeton requis | Implémenté |
+| POST | `/api/seances` | Création d'une séance et de ses grimpes (`201`, `409`, `422`) | Jeton requis | Implémenté |
+| GET | `/api/seances/{id}` | Détail d'une séance (`200`, `404`) | Jeton requis | Implémenté |
+| PUT / PATCH | `/api/seances/{id}` | Modification d'une séance (`200`, `404`, `409`, `422`) | Jeton requis | Implémenté |
+| DELETE | `/api/seances/{id}` | Suppression d'une séance (`204`, `404`) | Jeton requis | Implémenté |
+| GET | `/api/me/lignes` | Carnet de l'utilisateur, filtres `salle`, `type` (`200`) | Jeton requis | Implémenté |
+| GET | `/api/grimpes` | Liste des grimpes, filtres `seance`, `ligne` (`200`) | Jeton requis | Implémenté |
+| GET | `/api/grimpes/{id}` | Détail d'une grimpe (`200`, `404`) | Jeton requis | Implémenté |
+| POST | `/api/seances/{id}/grimpes` | Ajout d'une grimpe à une séance (`201`, `404`, `409`, `422`) | Jeton requis | Implémenté |
+| PUT / PATCH | `/api/grimpes/{id}` | Modification d'une grimpe (`200`, `404`, `409`, `422`) | Jeton requis | Implémenté |
+| DELETE | `/api/grimpes/{id}` | Suppression d'une grimpe (`204`, `404`) | Jeton requis | Implémenté |
  
 ### 2.5 Tests
  
