@@ -81,13 +81,17 @@ Format : JSON. Préfixe : `/api`. Documentation détaillée : [API V2](./backend
 |---|---|---|---|---|
 | POST | `/api/auth/login` | Connexion, renvoie un jeton et le profil (`200`) | Public | Implémenté |
 | GET | `/api/me` | Profil de l'utilisateur connecté | Jeton requis | Implémenté |
-| GET | `/api/salles` | Liste des salles | Public | Implémenté |
+| GET | `/api/salles` | Liste des salles (`200`) | Public | Implémenté |
+| GET | `/api/salles/{id}` | Détail d'une salle (`200`, `404`) | Public | Implémenté |
+| GET | `/api/salles/{id}/plan` | Plan de la salle au format SVG (`200`, `404`) | Public | Implémenté |
 | POST | `/api/auth/register` | Création de compte, renvoie un jeton et le profil (`201`) | Public | Implémenté |
 | POST | `/api/auth/refresh` | Renouvellement du jeton | — | Non implémenté (renouvellement via `X-Token`) |
 | POST | `/api/auth/password-reset` | Réinitialisation du mot de passe | Public | Prévu |
 | PATCH | `/api/me` | Modification des champs fournis, renvoie le profil mis à jour (`200`) | Jeton requis | Implémenté |
 | DELETE | `/api/me` | Désinscription du compte et retrait des partages (`204`) | Jeton requis | Implémenté |
-| GET | `/api/ouvertures` | Liste des ouvertures | À définir | Prévu |
+| GET | `/api/lignes` | Liste des voies et blocs, filtres `salle`, `type`, `statut` (`200`, `422`) | Public | Implémenté |
+| GET | `/api/lignes/{id}` | Détail d'une ligne (`200`, `404`) | Public | Implémenté |
+| GET | `/api/proprietes` | Liste des propriétés des lignes (`200`) | Public | Implémenté |
 | GET / POST | `/api/seances` | Séances de l'utilisateur | Jeton requis | Prévu |
 | GET | `/api/carnet` | Carnet de l'utilisateur | Jeton requis | Prévu |
 | GET | `/api/grimpes` | Grimpes, avec filtres côté backend (ex. voies grimpées mais non topées) | Jeton requis | À définir (demande du front) |
