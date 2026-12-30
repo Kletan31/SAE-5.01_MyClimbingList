@@ -82,6 +82,23 @@ class AuthEtProfilTest extends ApiTestCase
         $this->assertArrayNotHasKey('roles', $profil);
     }
 
+    public function testJetonRenouvelePermetUneNouvelleRequete(): void
+    {
+        $this->creerUtilisateur(self::EMAIL, self::MOT_DE_PASSE);
+        $jeton = $this->obtenirJeton(self::EMAIL, self::MOT_DE_PASSE);
+
+        $this->requeteJson('GET', self::ROUTE_ME, jeton: $jeton);
+        $this->assertResponseStatusCodeSame(200);
+
+        $nouveauJeton = $this->client->getResponse()->headers->get('X-Token');
+        $this->assertIsString($nouveauJeton);
+        $this->assertNotEmpty($nouveauJeton);
+
+        $this->requeteJson('GET', self::ROUTE_ME, jeton: $nouveauJeton);
+        $this->assertResponseStatusCodeSame(200);
+        $this->assertSame(self::EMAIL, $this->reponseJson()['email']);
+    }
+
     public function testSallesAccessiblesSansJeton(): void
     {
         $this->requeteJson('GET', '/api/salles');
