@@ -63,8 +63,8 @@ La migration de la version 1 crée 6 tables.
 ### 2.3 Sécurité
  
 - **Authentification de l'API** : jeton JWT (bundle Lexik JWT). Le jeton est envoyé dans l'en-tête `Authorization: Bearer <jeton>`.
-- **Renouvellement du jeton** : le JWT expire après 15 minutes. Lorsqu'une requête API contient l'en-tête `Authorization` et que l'utilisateur est authentifié et actif, le serveur renvoie un nouveau JWT dans l'en-tête `X-Token`. Le client doit le conserver pour la requête suivante. Si le jeton expire, une nouvelle connexion est nécessaire.
-- **Protection IDOR** : un utilisateur ne doit accéder qu'à ses propres ressources (séances, carnet) ; à vérifier endpoint par endpoint.
+- **Renouvellement du jeton** : le JWT expire après 15 minutes. Toute réponse à une requête `/api` portant l'en-tête `Authorization` d'un utilisateur authentifié et actif, y compris une réponse d'erreur (`404`, `422`…), contient un nouveau JWT dans l'en-tête `X-Token` (exposé au client via `Access-Control-Expose-Headers`). Le client le conserve pour la requête suivante. Il n'y a pas de route `/api/auth/refresh` : un jeton expiré renvoie `401` et impose une nouvelle connexion (testé).
+- **Protection IDOR** : une séance ou une grimpe d'un autre utilisateur renvoie `404`, en lecture comme en modification, et n'apparaît pas dans les listes (testé).
 - **Données sensibles** : `GET /api/me` n'expose ni le mot de passe ni les rôles (testé).
 - **Backoffice** : accès sous `/admin`, protégé par `access_control` et une hiérarchie de rôles dans `security.yaml`.
   Rôles prévus : `ROLE_STAFF` et `ROLE_DIRECTION`.
@@ -75,34 +75,21 @@ La migration de la version 1 crée 6 tables.
   (voter EasyAdmin) sont en pause en attendant la validation du client.
 ### 2.4 API
  
-Format : JSON. Préfixe : `/api`. Documentation détaillée : [API V2](./backend/conception-api-v2.md).
- 
-| Méthode | Route | Description | Accès | État |
-|---|---|---|---|---|
-| POST | `/api/auth/login` | Connexion, renvoie un jeton et le profil (`200`) | Public | Implémenté |
-| GET | `/api/me` | Profil de l'utilisateur connecté | Jeton requis | Implémenté |
-| GET | `/api/salles` | Liste des salles (`200`) | Public | Implémenté |
-| GET | `/api/salles/{id}` | Détail d'une salle (`200`, `404`) | Public | Implémenté |
-| GET | `/api/salles/{id}/plan` | Plan de la salle au format SVG (`200`, `404`) | Public | Implémenté |
-| POST | `/api/auth/register` | Création de compte, renvoie un jeton et le profil (`201`) | Public | Implémenté |
-| POST | `/api/auth/refresh` | Renouvellement du jeton | — | Non implémenté (renouvellement via `X-Token`) |
-| POST | `/api/auth/password-reset` | Réinitialisation du mot de passe | Public | Prévu |
-| PATCH | `/api/me` | Modification des champs fournis, renvoie le profil mis à jour (`200`) | Jeton requis | Implémenté |
-| DELETE | `/api/me` | Désinscription du compte et retrait des partages (`204`) | Jeton requis | Implémenté |
-| GET | `/api/lignes` | Liste des voies et blocs, filtres `salle`, `type`, `statut` (`200`, `422`) | Public | Implémenté |
-| GET | `/api/lignes/{id}` | Détail d'une ligne (`200`, `404`) | Public | Implémenté |
-| GET | `/api/proprietes` | Liste des propriétés des lignes (`200`) | Public | Implémenté |
-| GET | `/api/seances` | Liste des séances, filtres `salle`, `from`, `to`, `grimpes` (`200`, `422`) | Jeton requis | Implémenté |
-| POST | `/api/seances` | Création d'une séance et de ses grimpes (`201`, `409`, `422`) | Jeton requis | Implémenté |
-| GET | `/api/seances/{id}` | Détail d'une séance (`200`, `404`) | Jeton requis | Implémenté |
-| PUT / PATCH | `/api/seances/{id}` | Modification d'une séance (`200`, `404`, `409`, `422`) | Jeton requis | Implémenté |
-| DELETE | `/api/seances/{id}` | Suppression d'une séance (`204`, `404`) | Jeton requis | Implémenté |
-| GET | `/api/me/lignes` | Carnet de l'utilisateur, filtres `salle`, `type` (`200`) | Jeton requis | Implémenté |
-| GET | `/api/grimpes` | Liste des grimpes, filtres `seance`, `ligne` (`200`) | Jeton requis | Implémenté |
-| GET | `/api/grimpes/{id}` | Détail d'une grimpe (`200`, `404`) | Jeton requis | Implémenté |
-| POST | `/api/seances/{id}/grimpes` | Ajout d'une grimpe à une séance (`201`, `404`, `409`, `422`) | Jeton requis | Implémenté |
-| PUT / PATCH | `/api/grimpes/{id}` | Modification d'une grimpe (`200`, `404`, `409`, `422`) | Jeton requis | Implémenté |
-| DELETE | `/api/grimpes/{id}` | Suppression d'une grimpe (`204`, `404`) | Jeton requis | Implémenté |
+Format : JSON. Préfixe : `/api`. La liste complète des routes, avec leurs filtres, leurs codes de réponse et le format des ressources, se trouve dans la [documentation de l'API V2](./backend/conception-api-v2.md), qui fait référence.
+
+| Domaine | Routes | Accès |
+|---|---|---|
+| Authentification | `POST /api/auth/register`, `POST /api/auth/login` | Public |
+| Profil | `GET` / `PATCH` / `DELETE /api/me`, `GET /api/me/progressions`, `GET /api/me/lignes` (carnet) | Jeton requis |
+| Salles | `GET /api/salles`, `GET /api/salles/{id}`, `GET /api/salles/{id}/plan` | Public |
+| Salle favorite et partage | `PUT` / `DELETE /api/salles/{id}/favorite`, `GET /api/me/suivis`, `PUT` / `DELETE /api/salles/{id}/suivi` | Jeton requis |
+| Topo | `GET /api/lignes`, `GET /api/lignes/{id}`, `GET /api/proprietes` | Public |
+| Séances et grimpes | `/api/seances`, `/api/seances/{id}`, `/api/seances/{id}/grimpes`, `/api/grimpes`, `/api/grimpes/{id}` | Jeton requis |
+| Contests | `GET /api/contests`, `GET /api/contests/{id}`, `GET /api/contests/{id}/lignes` | Public |
+| Participations et tops | `/api/contests/{id}/participations`, `/api/contests/{id}/tops` | Jeton requis |
+| Classement Alti Ligue | `GET /api/classements` | Jeton requis |
+
+Pas encore disponible : réinitialisation du mot de passe par email (`/api/auth/password-reset`), qui nécessite un serveur d'envoi de mails.
  
 ### 2.5 Tests
  
