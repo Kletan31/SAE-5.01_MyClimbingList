@@ -38,6 +38,11 @@ Fichier : `back/tests/Api/AuthEtProfilTest.php`
 | CT-API-03 | Accès au profil sans jeton | Aucune | `GET /api/me` sans jeton | Code 401 | Intégration API | Oui | Réussi |
 | CT-API-04 | Accès au profil avec jeton falsifié | Aucune | `GET /api/me` avec un jeton invalide | Code 401 | Intégration API | Oui | Réussi |
 | CT-API-05 | Profil sans données sensibles | Utilisateur `a@test.fr` existant et connecté | `GET /api/me` avec un jeton valide | Code 200, email correct, absence des champs `password` et `roles` | Intégration API | Oui | Réussi |
+| CT-API-07 | Jeton expiré refusé | Utilisateur `a@test.fr` existant | `GET /api/me` avec un jeton dont la date d'expiration est passée | Code 401, pas d'en-tête `X-Token` | Intégration API | Oui | Réussi |
+| CT-API-08 | Pas de nouveau jeton pour un compte désinscrit | Utilisateur `a@test.fr` connecté puis désinscrit | `GET /api/me` avec le jeton obtenu avant la désinscription | Code 401, pas d'en-tête `X-Token` | Intégration API | Oui | Réussi |
+| CT-API-09 | Pas de nouveau jeton sans authentification | Aucune | `GET /api/salles` sans jeton | Code 200, pas d'en-tête `X-Token` | Intégration API | Oui | Réussi |
+| CT-API-10 | Nouveau jeton renvoyé sur une réponse d'erreur | Utilisateur `a@test.fr` existant et connecté | `GET /api/seances/999999` avec un jeton valide | Code 404 et un en-tête `X-Token` non vide | Intégration API | Oui | Réussi |
+| CT-API-11 | En-tête du nouveau jeton exposé au client | Utilisateur `a@test.fr` existant et connecté | `GET /api/me` avec un jeton valide | En-tête `Access-Control-Expose-Headers: X-Token` | Intégration API | Oui | Réussi |
 
 ### 3.2 Salles
 

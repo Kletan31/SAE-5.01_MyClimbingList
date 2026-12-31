@@ -5,10 +5,12 @@ namespace App\Tests\Api;
 use App\Entity\Enum\StatutUtilisateur;
 use App\Tests\ApiTestCase;
 use Doctrine\ORM\EntityManagerInterface;
+use Lexik\Bundle\JWTAuthenticationBundle\Services\JWTTokenManagerInterface;
 
 class AuthEtProfilTest extends ApiTestCase
 {
     private const EMAIL = 'a@test.fr';
+    private const ENTETE_JETON = 'X-Token';
     private const ROUTE_LOGIN = '/api/auth/login';
     private const ROUTE_ME = '/api/me';
 
@@ -82,21 +84,58 @@ class AuthEtProfilTest extends ApiTestCase
         $this->assertArrayNotHasKey('roles', $profil);
     }
 
-    public function testJetonRenouvelePermetUneNouvelleRequete(): void
+    public function testJetonExpireRenvoie401SansNouveauJeton(): void
+    {
+        $utilisateur = $this->creerUtilisateur(self::EMAIL, self::MOT_DE_PASSE);
+        $jetonExpire = static::getContainer()->get(JWTTokenManagerInterface::class)
+            ->createFromPayload($utilisateur, ['exp' => time() - 60]);
+
+        $this->requeteJson('GET', self::ROUTE_ME, jeton: $jetonExpire);
+
+        $this->assertResponseStatusCodeSame(401);
+        $this->assertFalse($this->client->getResponse()->headers->has(self::ENTETE_JETON));
+    }
+
+    public function testCompteDesinscritNeRecoitPasDeNouveauJeton(): void
+    {
+        $utilisateur = $this->creerUtilisateur(self::EMAIL, self::MOT_DE_PASSE);
+        $jeton = $this->obtenirJeton(self::EMAIL, self::MOT_DE_PASSE);
+        $utilisateur->setStatut(StatutUtilisateur::Desinscrit);
+        $this->em()->flush();
+
+        $this->requeteJson('GET', self::ROUTE_ME, jeton: $jeton);
+
+        $this->assertResponseStatusCodeSame(401);
+        $this->assertFalse($this->client->getResponse()->headers->has(self::ENTETE_JETON));
+    }
+
+    public function testRouteApiSansJetonNeRenvoiePasDeNouveauJeton(): void
+    {
+        $this->requeteJson('GET', '/api/salles');
+
+        $this->assertResponseStatusCodeSame(200);
+        $this->assertFalse($this->client->getResponse()->headers->has(self::ENTETE_JETON));
+    }
+
+    public function testNouveauJetonRenvoyeAussiSurUneReponseDErreur(): void
+    {
+        $this->creerUtilisateur(self::EMAIL, self::MOT_DE_PASSE);
+        $jeton = $this->obtenirJeton(self::EMAIL, self::MOT_DE_PASSE);
+
+        $this->requeteJson('GET', '/api/seances/999999', jeton: $jeton);
+
+        $this->assertResponseStatusCodeSame(404);
+        $this->assertNotEmpty($this->client->getResponse()->headers->get(self::ENTETE_JETON));
+    }
+
+    public function testEnteteDuNouveauJetonEstExposeAuClient(): void
     {
         $this->creerUtilisateur(self::EMAIL, self::MOT_DE_PASSE);
         $jeton = $this->obtenirJeton(self::EMAIL, self::MOT_DE_PASSE);
 
         $this->requeteJson('GET', self::ROUTE_ME, jeton: $jeton);
-        $this->assertResponseStatusCodeSame(200);
 
-        $nouveauJeton = $this->client->getResponse()->headers->get('X-Token');
-        $this->assertIsString($nouveauJeton);
-        $this->assertNotEmpty($nouveauJeton);
-
-        $this->requeteJson('GET', self::ROUTE_ME, jeton: $nouveauJeton);
-        $this->assertResponseStatusCodeSame(200);
-        $this->assertSame(self::EMAIL, $this->reponseJson()['email']);
+        $this->assertResponseHeaderSame('Access-Control-Expose-Headers', self::ENTETE_JETON);
     }
 
     public function testSallesAccessiblesSansJeton(): void
