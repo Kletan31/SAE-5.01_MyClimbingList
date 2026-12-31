@@ -162,6 +162,21 @@ Règles vérifiées par le serveur :
 - `top` ≤ `montee` et `top_tete` ≤ `montee_tete` ; `flash` implique au moins un top.
 - Les champs `*_tete` sont refusés pour une ligne qui ne peut pas être faite en tête.
 
+#### Consultation des séances (`GET /api/seances`)
+
+Les filtres sont facultatifs et peuvent être combinés :
+
+| Paramètre | Valeur | Effet |
+|-----------|--------|-------|
+| `salle` | ID de la salle | Limite les séances à cette salle |
+| `from` | `AAAA-MM-JJ` | Date de début incluse |
+| `to` | `AAAA-MM-JJ` | Date de fin incluse |
+| `grimpes` | `0` | Retire le champ `grimpes` de la réponse, mais conserve `nb_grimpes` |
+
+Exemple : `GET /api/seances?salle=1&from=2026-12-01&to=2026-12-31&grimpes=0`.
+
+La réponse (`200`) contient uniquement les séances de l'utilisateur connecté, de la plus récente à la plus ancienne. Si aucune séance ne correspond, elle contient un tableau vide (`[]`). Une date invalide dans `from` ou `to` renvoie une erreur `422`.
+
 ### Contest
 
 ```json
