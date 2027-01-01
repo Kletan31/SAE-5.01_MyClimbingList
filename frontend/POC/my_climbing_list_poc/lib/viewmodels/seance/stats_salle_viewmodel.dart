@@ -73,7 +73,7 @@ class StatsSalleViewModel extends ChangeNotifier {
     final lignes = _lignesFiltrees;
     return _cotations.map((cotation) {
       final concernees = lignes
-          .where((l) => l.cotation.toLowerCase().startsWith(cotation))
+          .where((l) => (l.cotation ?? '').toLowerCase().startsWith(cotation))
           .toList();
       return StatCotation(
         cotation: type == TypeLigne.bloc ? cotation.toUpperCase() : cotation,
@@ -85,7 +85,7 @@ class StatsSalleViewModel extends ChangeNotifier {
 
   List<Repartition> get styles {
     final lignes = _lignesDuType;
-    final presents = lignes.map((l) => l.style).toSet();
+    final presents = lignes.map((l) => l.style).nonNulls.toSet();
     return [
       ..._ordreStyles.where(presents.contains),
       ...presents.where((s) => !_ordreStyles.contains(s)),

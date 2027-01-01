@@ -5,9 +5,6 @@ import 'package:my_climbing_list_poc/models/salle_model.dart';
 import 'package:my_climbing_list_poc/services/api_events.dart';
 import 'package:my_climbing_list_poc/services/api_service.dart';
 
-// POC : pas d'authentification, on prend l'utilisateur 1
-const int _userId = 1;
-
 class SalleViewModel extends ChangeNotifier {
   final ApiService _api;
   late final List<void Function()> _desabonnements;
@@ -70,7 +67,7 @@ class SalleViewModel extends ChangeNotifier {
   /// Une erreur ici n'empêche pas d'afficher les salles.
   Future<void> chargerProgressions() async {
     try {
-      final progressions = await _api.getProgressions(userId: _userId);
+      final progressions = await _api.getProgressions();
       _progressions = {for (final p in progressions) p.salleId: p};
     } catch (e) {
       _progressions = null;
@@ -82,7 +79,8 @@ class SalleViewModel extends ChangeNotifier {
   /// Une erreur ici n'empêche pas d'afficher les salles.
   Future<void> chargerFavori() async {
     try {
-      salleFavoriteId = await _api.getFavori(userId: _userId);
+      final profil = await _api.getProfil();
+      salleFavoriteId = profil.salleFavoriteId;
     } catch (e) {
       debugPrint('Salle favorite indisponible : $e');
     }
@@ -96,31 +94,15 @@ class SalleViewModel extends ChangeNotifier {
     salleFavoriteId = ancien == salleId ? null : salleId;
     notifyListeners();
     try {
-      await _api.setFavori(userId: _userId, salleId: salleFavoriteId);
+      if (ancien == salleId) {
+        await _api.removeFavori(salleId);
+      } else {
+        await _api.setFavori(salleId);
+      }
     } catch (e) {
       salleFavoriteId = ancien;
       if (!_disposed) notifyListeners();
       rethrow;
     }
-  }
-
-  Future<void> ajouter(Salle s) async {
-    final creee = await _api.createSalle(s);
-    salles = [...salles, creee]; // opérateur spread : copie de la liste + ajout de l'élément
-    notifyListeners();
-  }
-
-  Future<void> modifier(Salle s) async {
-    final maj = await _api.updateSalle(s);
-    salles = salles
-    .map((salle) => salle.id == maj.id ? maj : salle)
-    .toList();
-    notifyListeners();
-  }
-
-  Future<void> supprimer(int id) async {
-    await _api.deleteSalle(id);
-    salles = salles.where((s) => s.id != id).toList();
-    notifyListeners();
   }
 }

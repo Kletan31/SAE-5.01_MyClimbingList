@@ -6,13 +6,18 @@ import 'package:my_climbing_list_poc/models/salle_model.dart';
 import 'package:my_climbing_list_poc/services/api_service.dart';
 import 'package:my_climbing_list_poc/widgets/ligne_table.dart';
 
-// POC : pas d'authentification, on prend l'utilisateur 1
-const int _userId = 1;
-
 class SeanceDetailViewModel extends ChangeNotifier {
   final ApiService _api;
   final int salleId;
   SeanceDetailViewModel(this._api, this.salleId);
+
+  bool _disposed = false;
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
 
   bool chargement = true;
   String? erreur;
@@ -101,23 +106,15 @@ class SeanceDetailViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> charger({int userId = _userId}) async {
+  Future<void> charger() async {
     try {
       salle = await _api.getSalle(salleId);
-      // Sans favori connu, la page reste utilisable
-      favori = await _api
-          .getFavori(userId: userId)
-          .then((id) => id == salleId, onError: (_) => false);
+      favori = await _lireFavori();
       _lignes = await _api.getLignes(salleId: salleId);
 
-      final seances = await _api.getSeances(userId: userId);
-      final resultats = await Future.wait(
-        seances.map((s) => _api.getGrimpes(seanceId: s.idSeance)),
-      );
-
+      final grimpes = await _api.getGrimpes();
       _grimpesParLigne.clear();
-
-      for (final grimpe in resultats.expand((grimpes) => grimpes)) {
+      for (final grimpe in grimpes) {
         _grimpesParLigne.putIfAbsent(grimpe.idLigne, () => []).add(grimpe);
       }
 
@@ -127,7 +124,18 @@ class SeanceDetailViewModel extends ChangeNotifier {
     }
 
     chargement = false;
-    notifyListeners();
+    if (!_disposed) notifyListeners();
+  }
+
+  // Sans favori connu, la page reste utilisable
+  Future<bool> _lireFavori() async {
+    try {
+      final profil = await _api.getProfil();
+      return profil.salleFavoriteId == salleId;
+    } catch (e) {
+      debugPrint('Salle favorite indisponible : $e');
+      return false;
+    }
   }
 
   Future<void> _chargerPlan() async {
@@ -159,10 +167,14 @@ class SeanceDetailViewModel extends ChangeNotifier {
     favori = !favori;
     notifyListeners();
     try {
-      await _api.setFavori(userId: _userId, salleId: favori ? salleId : null);
+      if (favori) {
+        await _api.setFavori(salleId);
+      } else {
+        await _api.removeFavori(salleId);
+      }
     } catch (e) {
       favori = !favori;
-      notifyListeners();
+      if (!_disposed) notifyListeners();
       rethrow;
     }
   }
@@ -190,7 +202,7 @@ class SeanceDetailViewModel extends ChangeNotifier {
       return AffichageCase.vide;
     }
 
-    final estTop = grimpes.any((g) => g.top > 0);
+    final estTop = grimpes.any((g) => g.top > 0 || g.topTete > 0);
 
     if (estTop) {
       return AffichageCase.caseCochee;

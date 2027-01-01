@@ -20,6 +20,14 @@ class AjoutSeanceViewModel extends ChangeNotifier {
     chargerMonteesExistantes();
   }
 
+  bool _disposed = false;
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
+
   final List<LigneSeance> entrees;
   DateTime date = _aujourdhui();
   bool enregistrement = false;
@@ -86,11 +94,10 @@ class AjoutSeanceViewModel extends ChangeNotifier {
               ),
         );
       historiquesCharges = true;
-      notifyListeners();
     } catch (err) {
       erreur = err.toString();
-      notifyListeners();
     }
+    if (!_disposed) notifyListeners();
   }
 
   Future<bool> enregistrer() async {
@@ -123,7 +130,7 @@ class AjoutSeanceViewModel extends ChangeNotifier {
       return false;
     } finally {
       enregistrement = false;
-      notifyListeners();
+      if (!_disposed) notifyListeners();
     }
   }
 
