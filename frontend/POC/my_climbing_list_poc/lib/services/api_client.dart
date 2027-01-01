@@ -39,21 +39,37 @@ class ApiClient {
     await _stockage.delete(key: _cleJeton);
   }
 
-  Future<dynamic> get(String chemin, {Map<String, String>? filtres}) =>
-      _envoyer('GET', chemin, filtres: filtres);
+  Future<dynamic> get(String chemin, {Map<String, String>? filtres}) async {
+    final reponse = await _envoyer('GET', chemin, filtres: filtres);
+    return _lireJson(reponse);
+  }
 
-  Future<dynamic> post(String chemin, Object corps, {bool avecJeton = true}) =>
-      _envoyer('POST', chemin, corps: corps, avecJeton: avecJeton);
+  
+  Future<String> getTexte(String chemin) async {
+    final reponse = await _envoyer('GET', chemin);
+    return utf8.decode(reponse.bodyBytes);
+  }
 
-  Future<dynamic> put(String chemin, [Object? corps]) =>
-      _envoyer('PUT', chemin, corps: corps);
+  Future<dynamic> post(String chemin, Object corps,
+      {bool avecJeton = true}) async {
+    final reponse =
+        await _envoyer('POST', chemin, corps: corps, avecJeton: avecJeton);
+    return _lireJson(reponse);
+  }
 
-  Future<dynamic> patch(String chemin, Object corps) =>
-      _envoyer('PATCH', chemin, corps: corps);
+  Future<dynamic> put(String chemin, [Object? corps]) async {
+    final reponse = await _envoyer('PUT', chemin, corps: corps);
+    return _lireJson(reponse);
+  }
+
+  Future<dynamic> patch(String chemin, Object corps) async {
+    final reponse = await _envoyer('PATCH', chemin, corps: corps);
+    return _lireJson(reponse);
+  }
 
   Future<void> delete(String chemin) => _envoyer('DELETE', chemin);
 
-  Future<dynamic> _envoyer(
+  Future<http.Response> _envoyer(
     String methode,
     String chemin, {
     Map<String, String>? filtres,
@@ -101,6 +117,11 @@ class ApiClient {
       await definirJeton(nouveauJeton);
     }
 
+    return reponse;
+  }
+
+  // null pour une réponse sans contenu (204)
+  dynamic _lireJson(http.Response reponse) {
     if (reponse.bodyBytes.isEmpty) return null;
     return jsonDecode(utf8.decode(reponse.bodyBytes));
   }
