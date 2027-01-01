@@ -5,7 +5,6 @@ import 'package:my_climbing_list_poc/models/salle_model.dart';
 import 'package:my_climbing_list_poc/models/seance_model.dart';
 import 'package:my_climbing_list_poc/services/api_service.dart';
 
-const user_id = 1;
 
 class ProjectsViewmodel extends ChangeNotifier {
   final ApiService _api;
@@ -24,7 +23,7 @@ class ProjectsViewmodel extends ChangeNotifier {
     erreur = null;
     notifyListeners();
     try {
-      seances = await _api.getSeances(userId: user_id);
+      seances = await _api.getSeances();
       lignes = await _api.getLignes();
       salles = await _api.getSalles();
 
