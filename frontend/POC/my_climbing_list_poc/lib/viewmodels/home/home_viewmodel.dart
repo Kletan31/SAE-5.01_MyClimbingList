@@ -38,19 +38,13 @@ class HomeViewModel extends ChangeNotifier {
     }
     try {
       final nomsSalles = {for (final s in await _api.getSalles()) s.id: s.nom};
-      final lignes = {for (final l in await _api.getLignes()) l.id: l};
-      final seances = await _api.getSeances(userId: idUtilisateurCourant);
-
-      // Grimpes regroupées par séance
-      final grimpesParSeance = <int, List<Grimpe>>{};
-      for (final g in await _api.getGrimpes()) {
-        grimpesParSeance.putIfAbsent(g.idSeance, () => []).add(g);
-      }
+      // Une ancienne séance peut contenir des lignes démontées depuis
+      final toutesLignes = await _api.getLignes(statut: StatutLigne.toutes);
+      final lignes = {for (final l in toutesLignes) l.id: l};
+      final seances = await _api.getSeances();
 
       sessions = [
-        for (final s in seances)
-          _construireSession(
-              s, grimpesParSeance[s.idSeance] ?? const [], lignes, nomsSalles),
+        for (final s in seances) _construireSession(s, lignes, nomsSalles),
       ]..sort((a, b) => b.date.compareTo(a.date));
       erreur = null;
     } catch (e) {
@@ -63,24 +57,18 @@ class HomeViewModel extends ChangeNotifier {
 
   Session _construireSession(
     Seance seance,
-    List<Grimpe> grimpes,
     Map<int, Ligne> lignes,
     Map<int, String> nomsSalles,
   ) {
     final items = [
-      for (final g in grimpes)
+      for (final g in seance.grimpes ?? const <Grimpe>[])
         if (lignes[g.idLigne] case final ligne?)
           LigneGrimpee(ligne: ligne, grimpe: g),
     ];
-    // Une séance peut toucher plusieurs salles (via ses lignes)
-    final noms = {
-      for (final i in items)
-        nomsSalles[i.ligne.salleId] ?? 'Salle ${i.ligne.salleId}'
-    };
     return Session(
       id: seance.idSeance,
       date: seance.date,
-      nom: noms.isEmpty ? 'Séance' : noms.join(', '),
+      nom: nomsSalles[seance.salleId] ?? 'Salle ${seance.salleId}',
       items: items,
     );
   }
@@ -127,13 +115,17 @@ class Session {
       ? '-'
       : (_toutBloc ? 'Boulder' : (_toutVoie ? 'Route' : 'Mixte'));
 
-  /// Montée = nombre total de montées
-  int get montees => items.fold(0, (t, i) => t + i.grimpe.montee);
+  /// Montée = nombre total de montées, en moulinette et en tête
+  int get montees =>
+      items.fold(0, (t, i) => t + i.grimpe.montee + i.grimpe.monteeTete);
 
-  /// Top = nombre de lignes réussies
-  int get tops => items.fold(0, (t, i) => t + i.grimpe.top);
+  /// Top = nombre total de tops, en moulinette et en tête
+  int get tops => items.fold(0, (t, i) => t + i.grimpe.top + i.grimpe.topTete);
 
-  /// Max = cotation la plus haute parmi les lignes réussies
-  String? get max => cotationMax(
-      items.where((i) => i.grimpe.top > 0).map((i) => i.ligne.cotation));
+  /// Max = cotation la plus haute parmi les lignes réussies, hors cotations
+  /// masquées
+  String? get max => cotationMax(items
+      .where((i) => i.grimpe.top > 0 || i.grimpe.topTete > 0)
+      .map((i) => i.ligne.cotation)
+      .nonNulls);
 }

@@ -53,7 +53,7 @@ class SalleViewModel extends ChangeNotifier {
     final progressions = chargerProgressions();
     try {
       await Future.wait([
-        _api.getSalles().then((s) => salles = s),
+        _chargerSalles(),
         chargerFavori(),
       ]);
     } catch (e) {
@@ -62,6 +62,12 @@ class SalleViewModel extends ChangeNotifier {
     chargement = false;
     notifyListeners();
     await progressions;
+  }
+
+  // L'API trie par nom
+  Future<void> _chargerSalles() async {
+    salles = await _api.getSalles();
+    salles.sort((a, b) => a.id.compareTo(b.id));
   }
 
   /// Une erreur ici n'empêche pas d'afficher les salles.

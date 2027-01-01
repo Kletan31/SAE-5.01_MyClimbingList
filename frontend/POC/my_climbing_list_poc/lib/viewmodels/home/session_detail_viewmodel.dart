@@ -26,7 +26,7 @@ class SessionDetailViewModel extends ChangeNotifier {
   Map<String, int> _calculerComptes() {
     final m = {for (final c in cotationsHistogramme) c: 0};
     for (final i in session.items) {
-      final c = _normaliser(i.ligne.cotation);
+      final c = _normaliser(i.ligne.cotation ?? '');
       if (m.containsKey(c)) m[c] = m[c]! + 1;
     }
     return m;
@@ -38,10 +38,11 @@ class SessionDetailViewModel extends ChangeNotifier {
   /// Hauteur relative (0..1) de la barre d'une cotation
   double hauteurBarre(String cotation) => (comptes[cotation] ?? 0) / yMax;
 
-  String libelleCotation(LigneGrimpee l) => l.ligne.cotation.toLowerCase();
+  String libelleCotation(LigneGrimpee l) =>
+      l.ligne.cotation?.toLowerCase() ?? '-';
   String libelleRelais(LigneGrimpee l) => 'Relais: ${l.ligne.relais ?? '-'}';
   String libelleProprietes(LigneGrimpee l) =>
-      '${l.ligne.style}, ${l.ligne.propriete.nom}';
+      '${l.ligne.style ?? '-'}, ${l.ligne.propriete.nom}';
 
   /// Ex. : "3 montées · top · flash"
   String libelleResultat(LigneGrimpee l) {
