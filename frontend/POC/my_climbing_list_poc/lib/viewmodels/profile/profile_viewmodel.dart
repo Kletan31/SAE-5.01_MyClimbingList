@@ -1,11 +1,10 @@
 import 'package:flutter/foundation.dart';
 import 'package:my_climbing_list_poc/models/cotation.dart';
+import 'package:my_climbing_list_poc/models/ligne_carnet_model.dart';
 import 'package:my_climbing_list_poc/models/ligne_model.dart';
 import 'package:my_climbing_list_poc/models/user_model.dart';
 import 'package:my_climbing_list_poc/services/api_events.dart';
 import 'package:my_climbing_list_poc/services/api_service.dart';
-import 'package:my_climbing_list_poc/viewmodels/home/home_viewmodel.dart'
-    show LigneGrimpee;
 
 // Nombre de tops et de flashs sur un ensemble de lignes grimpées.
 class StatsGrimpe {
@@ -45,7 +44,7 @@ class AccountViewModel extends ChangeNotifier {
   TypeLigne type = TypeLigne.voie;
   int nbSeances = 0;
 
-  List<LigneGrimpee> _items = [];
+  List<LigneCarnet> _carnet = [];
   Map<int, String> _nomsSalles = {};
 
   // Actions
@@ -56,20 +55,11 @@ class AccountViewModel extends ChangeNotifier {
       notifyListeners();
     }
     try {
-      user = await _api.getUser(idUtilisateurCourant);
+      user = await _api.getProfil();
       final salles = await _api.getSalles();
       _nomsSalles = {for (final s in salles) s.id: s.nom};
-      final lignes = {for (final l in await _api.getLignes()) l.id: l};
-      final seances = await _api.getSeances(userId: idUtilisateurCourant);
-      nbSeances = seances.length;
-      final ids = {for (final s in seances) s.idSeance};
-      // TODO(perf): filtrer côté API (getGrimpes(userId: ...)) au lieu de
-      // charger toutes les grimpes puis filtrer ici.
-      _items = [
-        for (final g in await _api.getGrimpes())
-          if (ids.contains(g.idSeance) && lignes[g.idLigne] != null)
-            LigneGrimpee(ligne: lignes[g.idLigne]!, grimpe: g),
-      ];
+      nbSeances = (await _api.getSeances(avecGrimpes: false)).length;
+      _carnet = await _api.getCarnet();
       erreur = null;
     } catch (e) {
       erreur = e.toString();
@@ -87,40 +77,45 @@ class AccountViewModel extends ChangeNotifier {
   // Données affichées
   String get nomUtilisateur => user?.nomUtilisateur ?? '-';
 
-  List<LigneGrimpee> get _itemsType =>
-      _items.where((i) => i.ligne.type == type.name).toList();
+  List<LigneCarnet> get _carnetType =>
+      _carnet.where((c) => c.ligne.typeLigne == type).toList();
 
-  StatsGrimpe _stats(Iterable<LigneGrimpee> items) => StatsGrimpe(
-        top: items.fold(0, (t, i) => t + i.grimpe.top),
-        flash: items.where((i) => i.grimpe.flash).length,
+  StatsGrimpe get moulinette => StatsGrimpe(
+        top: _carnetType.fold(0, (total, c) => total + c.tops),
+        flash: _carnetType.where((c) => c.flash).length,
       );
 
-  // TODO : la maquette sépare moulinette et tete, mais l'API ne dit pas
-  // comment une voie a été grimpée. Il faut ajouter un champ (ex. "mode" :
-  // moulinette / tete) sur `grimpe`, dans data.json, Grimpe et le backend.
-  // En attendant : tout est compté en tete, moulinette reste à 0.
-  // En mode Bloc, seul `tete` est affiché (pas de distinction).
-  StatsGrimpe get moulinette => const StatsGrimpe();
-  StatsGrimpe get tete => _stats(_itemsType);
+  // Un bloc ne se grimpe pas en tête : ses tops sont dans les champs communs,
+  // et l'écran n'affiche que `tete` en mode Bloc.
+  StatsGrimpe get tete {
+    if (type == TypeLigne.bloc) return moulinette;
+    return StatsGrimpe(
+      top: _carnetType.fold(0, (total, c) => total + c.topsTete),
+      flash: _carnetType.where((c) => c.flashTete).length,
+    );
+  }
 
   // Salle où l'utilisateur a grimpé le plus de lignes de ce type
   String? get salleFavorite {
     final nb = <int, int>{};
-    for (final i in _itemsType) {
-      nb[i.ligne.salleId] = (nb[i.ligne.salleId] ?? 0) + 1;
+    for (final c in _carnetType) {
+      nb[c.ligne.salleId] = (nb[c.ligne.salleId] ?? 0) + 1;
     }
     if (nb.isEmpty) return null;
     final id = nb.entries.reduce((a, b) => b.value > a.value ? b : a).key;
     return _nomsSalles[id] ?? 'Salle $id';
   }
 
-  String? get profilFavori => _favori(_itemsType.map((i) => i.ligne.style));
+  String? get profilFavori =>
+      _favori(_carnetType.map((c) => c.ligne.style).nonNulls);
   String? get styleFavori =>
-      _favori(_itemsType.map((i) => i.ligne.propriete.nom));
+      _favori(_carnetType.map((c) => c.ligne.propriete.nom));
 
-  // Cotation la plus haute parmi les lignes réussies (top)
-  String? get cotationMaxi => cotationMax(
-      _itemsType.where((i) => i.grimpe.top > 0).map((i) => i.ligne.cotation));
+  // Cotation la plus haute parmi les lignes réussies, hors cotations masquées
+  String? get cotationMaxi => cotationMax(_carnetType
+      .where((c) => c.reussie)
+      .map((c) => c.ligne.cotation)
+      .nonNulls);
 
   String? _favori(Iterable<String> valeurs) {
     final nb = <String, int>{};
