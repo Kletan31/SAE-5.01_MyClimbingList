@@ -13,9 +13,7 @@ import 'package:my_climbing_list_poc/models/suivi_model.dart';
 import 'package:my_climbing_list_poc/models/top_contest_model.dart';
 import 'package:my_climbing_list_poc/models/user_model.dart';
 
-// TODO(auth): à supprimer quand les viewmodels liront l'utilisateur de
-// SessionController.
-const int idUtilisateurCourant = 1;
+
 
 /// Données de l'application, d'après docs/backend/conception-api-v2.md.
 ///

@@ -3,13 +3,13 @@ import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:my_climbing_list_poc/services/http_api_service.dart';
 import 'package:my_climbing_list_poc/viewmodels/auth/session_controller.dart';
 import 'package:my_climbing_list_poc/screens/auth/auth_gate.dart';
 import 'package:my_climbing_list_poc/services/api_client.dart';
 import 'package:my_climbing_list_poc/services/api_events.dart';
 import 'package:my_climbing_list_poc/services/api_service.dart';
 import 'package:my_climbing_list_poc/services/auth_service.dart';
-import 'package:my_climbing_list_poc/services/mock_api_service.dart';
 import 'package:my_climbing_list_poc/widgets/tab_navigator.dart';
 import 'package:provider/provider.dart';
 import 'screens/home/home_screen.dart';
@@ -27,12 +27,11 @@ void main() {
           create: (_) => ApiEvents(),
           dispose: (_, events) => events.dispose(),
         ),
-        Provider<ApiService>(
-          // TODO : mock API à remplacer par HttpApiService(...)
-          create: (context) => MockApiService(context.read<ApiEvents>()),
-        ),
         Provider<ApiClient>(
           create: (_) => ApiClient(http.Client(), const FlutterSecureStorage()),
+        ),
+        Provider<ApiService>(
+          create: (context) => HttpApiService(context.read<ApiClient>(), context.read<ApiEvents>()),
         ),
         Provider<AuthService>(
           create: (context) => AuthService(context.read<ApiClient>()),
