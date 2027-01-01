@@ -1,14 +1,9 @@
 class Suivi {
-  final int idUtilisateur;
-  final int? idSalle;
+  final int idSalle;
+  final DateTime creeLe;
 
-  Suivi({required this.idUtilisateur, this.idSalle});
+  Suivi({required this.idSalle, required this.creeLe});
 
-  factory Suivi.fromJson(Map<String, dynamic> j) => Suivi(
-        idUtilisateur: j['id_utilisateur'],
-        idSalle: j['id_salle'],
-      );
-
-  Map<String, dynamic> toJson() =>
-      {'id_utilisateur': idUtilisateur, 'id_salle': idSalle};
+  factory Suivi.fromJson(Map<String, dynamic> j) =>
+      Suivi(idSalle: j['id_salle'], creeLe: DateTime.parse(j['cree_le']));
 }
