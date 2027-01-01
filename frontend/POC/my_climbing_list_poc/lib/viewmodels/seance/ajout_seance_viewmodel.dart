@@ -2,7 +2,6 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:my_climbing_list_poc/models/grimpe_model.dart';
 import 'package:my_climbing_list_poc/models/ligne_model.dart';
-import 'package:my_climbing_list_poc/models/seance_model.dart';
 import 'package:my_climbing_list_poc/services/api_service.dart';
 
 class LigneSeance {
@@ -20,9 +19,6 @@ class AjoutSeanceViewModel extends ChangeNotifier {
       : entrees = lignes.map(LigneSeance.new).toList() {
     chargerMonteesExistantes();
   }
-
-  // POC : id utilisateur codé en dur
-  static const _idUtilisateur = 1;
 
   final List<LigneSeance> entrees;
   DateTime date = _aujourdhui();
@@ -55,7 +51,8 @@ class AjoutSeanceViewModel extends ChangeNotifier {
   }
 
   void changerTop(LigneSeance e, int delta) {
-    e.top = max(0, e.top + delta);
+    final minimum = e.flash ? 1 : 0; // un flash compte au moins un top
+    e.top = max(minimum, e.top + delta);
     if (e.top > e.montee) {
       e.montee += 1;
     }
@@ -69,7 +66,7 @@ class AjoutSeanceViewModel extends ChangeNotifier {
 
   Future<void> chargerMonteesExistantes() async {
     try {
-      final seances = await _api.getSeances(userId: _idUtilisateur);
+      final seances = await _api.getSeances();
       final seanceIds = seances.map((s) => s.idSeance).toSet();
 
       final historiques = await Future.wait(
@@ -108,20 +105,18 @@ class AjoutSeanceViewModel extends ChangeNotifier {
     erreur = null;
     notifyListeners();
     try {
-      final seance = await _api.createSeance(
-        Seance(idSeance: 0, idUser: _idUtilisateur, date: date), // id ignoré
+      await _api.createSeance(
+        date: date,
+        grimpes: [
+          for (final e in aSauver)
+            GrimpeSaisie(
+              ligneId: e.ligne.id,
+              montee: e.montee,
+              top: e.top,
+              flash: e.flash,
+            ),
+        ],
       );
-
-      for (final e in aSauver) {
-        await _api.createGrimpe(Grimpe(
-          idGrimpe: 0, // ignoré
-          idSeance: seance.idSeance,
-          idLigne: e.ligne.id,
-          montee: e.montee,
-          top: e.top,
-          flash: e.flash,
-        ));
-      }
       return true;
     } catch (err) {
       erreur = err.toString();
