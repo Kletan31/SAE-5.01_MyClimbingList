@@ -113,7 +113,7 @@ class LigneTable extends StatelessWidget {
                 spacing: 4,
                 runSpacing: 4,
                 children: [
-                  for (final propriete in [l.style, l.propriete.nom])
+                  for (final propriete in [l.style, l.propriete.nom].nonNulls)
                     Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 8,
@@ -149,7 +149,7 @@ class LigneTable extends StatelessWidget {
             flex: _flexCouleur,
             child: Center(
               child: Text(
-                l.couleur,
+                l.couleur ?? '-',
                 style: const TextStyle(fontStyle: FontStyle.italic),
               ),
             ),

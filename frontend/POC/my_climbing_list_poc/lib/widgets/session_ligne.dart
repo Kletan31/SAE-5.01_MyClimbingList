@@ -21,6 +21,8 @@ class _SessionLigneTileState extends State<SessionLigneTile> {
   Ligne get ligne => widget.ligne;
   Grimpe get grimpe => widget.grimpe;
 
+  late final couleur = ligne.couleur ?? '';
+
   @override
   Widget build(BuildContext context) => Material(
         color: Colors.transparent,
@@ -51,7 +53,8 @@ class _SessionLigneTileState extends State<SessionLigneTile> {
                       style: const TextStyle(
                           fontSize: 13, fontStyle: FontStyle.italic)),
                   const SizedBox(height: 2),
-                  Text(ligne.couleur.isEmpty ? '-' : ligne.couleur,
+                  
+                  Text(couleur.isEmpty ? '-' : couleur,
                       style: const TextStyle(
                           fontSize: 13, fontStyle: FontStyle.italic)),
                 ],
@@ -75,7 +78,7 @@ class _SessionLigneTileState extends State<SessionLigneTile> {
           color: const Color(0xFFF7F7F7),
           padding: const EdgeInsets.symmetric(vertical: 6),
           child: Row(children: [
-            _Colonne('Style', TagPropriete(ligne.style)),
+            _Colonne('Style', TagPropriete(ligne.style ?? '-')),
             _Colonne(
               'Propriété',
               TagPropriete(ligne.propriete.nom),

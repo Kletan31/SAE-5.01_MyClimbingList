@@ -115,7 +115,7 @@ class _CarnetLigneTileState extends State<CarnetLigneTile> {
                       fontSize: 12, fontStyle: FontStyle.italic),
                 ),
                 const SizedBox(width: 10),
-                CouleurLigne(couleur: widget.ligne.couleur),
+                CouleurLigne(couleur: widget.ligne.couleur ?? '-'),
               ]),
             ),
             _DetailValue(label: 'Montée', value: widget.grimpe.montee),

@@ -52,11 +52,11 @@ class ProprietesTags extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tags = <String>[
+    final tags = [
       if (afficherType && ligne.type == 'bloc') 'bloc',
       ligne.style,
       ligne.propriete.nom,
-    ];
+    ].nonNulls.toList();
     final visibles = maxTags == null ? tags : tags.take(maxTags!).toList();
     return Wrap(
       alignment: alignment,
