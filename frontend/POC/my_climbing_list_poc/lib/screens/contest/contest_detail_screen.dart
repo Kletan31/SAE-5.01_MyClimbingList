@@ -326,7 +326,7 @@ class _Topo extends StatelessWidget {
                 child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('${l.secteur ?? 'Ligne ${l.id}'} • ${l.couleur}',
+                      Text('${l.secteur ?? 'Ligne ${l.id}'} • ${l.couleur ?? '-'}',
                           style: const TextStyle(
                               fontSize: 16, fontWeight: FontWeight.bold)),
                       Text('${l.cotation} – ${l.couleur}'),
