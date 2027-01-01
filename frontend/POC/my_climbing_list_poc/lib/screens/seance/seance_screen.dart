@@ -121,7 +121,7 @@ class _SalleCard extends StatelessWidget {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    SalleImage(reference: salle.image, width: imageLargeur),
+                    SalleImage(url: salle.image, width: imageLargeur),
                     const SizedBox(width: _espacement),
                     Expanded(child: _Infos(salle: salle)),
                   ],
