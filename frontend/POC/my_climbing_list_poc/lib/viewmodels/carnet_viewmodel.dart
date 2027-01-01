@@ -58,7 +58,7 @@ class CarnetViewModel extends ChangeNotifier {
       };
       final dates = {
         for (final seance
-            in await _api.getSeances(userId: idUtilisateurCourant))
+            in await _api.getSeances())
           seance.idSeance: seance.date
       };
       _items = [
