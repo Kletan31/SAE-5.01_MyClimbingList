@@ -121,9 +121,10 @@ class _LigneSeanceCard extends StatelessWidget {
     final ligne = entree.ligne;
     final libelleRelais =
         ligne.typeLigne == TypeLigne.bloc ? 'Secteur' : 'Relais';
+    final cotation = ligne.cotation ?? 'Cotation masquée';
     final titre = ligne.relais != null
-        ? '$libelleRelais: ${ligne.relais} – ${ligne.cotation}'
-        : ligne.cotation;
+        ? '$libelleRelais: ${ligne.relais} – $cotation'
+        : cotation;
 
     return Padding(
       padding: const EdgeInsets.all(16),
@@ -138,9 +139,10 @@ class _LigneSeanceCard extends StatelessWidget {
                     ?.copyWith(fontWeight: FontWeight.bold)),
           ),
           const SizedBox(width: 8),
-          Text('[${ligne.couleur}]',
-              style:
-                  TextStyle(fontSize: 12, color: Theme.of(context).hintColor)),
+          if (ligne.couleur != null)
+            Text('[${ligne.couleur}]',
+                style: TextStyle(
+                    fontSize: 12, color: Theme.of(context).hintColor)),
           const Spacer(),
           const Tooltip(
             // message: 'Montée : un essai\nTop : essai sans chute\nFlash : premier essai sans chute', // POC
