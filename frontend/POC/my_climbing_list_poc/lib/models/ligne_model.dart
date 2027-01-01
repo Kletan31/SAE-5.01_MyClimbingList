@@ -3,7 +3,9 @@ import 'package:my_climbing_list_poc/models/propriete_model.dart';
 
 enum TypeLigne { voie, bloc }
 
-/// Filtre du topo ; [valeur] est le nom attendu par l'API.
+/// Statut d'une ligne et filtre du topo ; [valeur] est son nom dans l'API.
+///
+/// [toutes] ne sert que de filtre : une ligne est active ou démontée.
 enum StatutLigne {
   active('actif'),
   demontee('demonte'),
@@ -17,10 +19,14 @@ class Ligne {
   final int id, salleId;
   final int? relais;
   final int proprieteId;
-  final String? secteur;
-  final String type, cotation, couleur, style;
+  final String type;
+  final String? cotation; // null = masquée par la salle
+  final String? couleur, couleurHex, style, secteur, nom, ouvreur;
   final Propriete propriete;
   final DateTime dateCreation;
+  final DateTime? dateDemontage;
+  final StatutLigne statut;
+  final bool nouvelle;
   final bool enTete; // faisable en tête, toujours false pour un bloc
 
   Ligne(
@@ -30,11 +36,17 @@ class Ligne {
       required this.proprieteId,
       required this.propriete,
       required this.type,
-      required this.style,
-      required this.cotation,
-      required this.couleur,
-      required this.secteur,
+      this.style,
+      this.cotation,
+      this.couleur,
+      this.couleurHex,
+      this.secteur,
+      this.nom,
+      this.ouvreur,
       required this.dateCreation,
+      this.dateDemontage,
+      this.statut = StatutLigne.active,
+      this.nouvelle = false,
       this.enTete = false});
 
   TypeLigne? get typeLigne => TypeLigne.values.asNameMap()[type];
@@ -59,22 +71,16 @@ class Ligne {
         style: j['style'],
         cotation: j['cotation'],
         couleur: j['couleur'],
+        couleurHex: j['couleur_hex'],
         secteur: j['secteur'],
+        nom: j['nom'],
+        ouvreur: j['ouvreur'],
         dateCreation: DateTime.parse(j['date_creation']),
+        dateDemontage: j['date_demontage'] == null
+            ? null
+            : DateTime.parse(j['date_demontage']),
+        statut: StatutLigne.values.firstWhere((s) => s.valeur == j['statut']),
+        nouvelle: j['nouvelle'],
         enTete: j['en_tete'] ?? false,
       );
-
-  Map<String, dynamic> toJson() => {
-        'id': id,
-        'salle_id': salleId,
-        'relais': relais,
-        'propriete_id': proprieteId,
-        'type': type,
-        'style': style,
-        'cotation': cotation,
-        'couleur': couleur,
-        'secteur': secteur,
-        'date_creation': dateCreation.toIso8601String().split('T').first,
-        'en_tete': enTete,
-      };
 }

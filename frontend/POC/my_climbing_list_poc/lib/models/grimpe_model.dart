@@ -1,6 +1,7 @@
 class Grimpe {
-  final int idGrimpe, idSeance, idLigne, montee, top;
-  final bool flash;
+  final int idGrimpe, idSeance, idLigne;
+  final int montee, top, monteeTete, topTete;
+  final bool flash, flashTete;
 
   Grimpe(
       {required this.idGrimpe,
@@ -8,31 +9,24 @@ class Grimpe {
       required this.idLigne,
       required this.montee,
       required this.top,
-      required this.flash});
+      required this.flash,
+      this.monteeTete = 0,
+      this.topTete = 0,
+      this.flashTete = false});
 
   factory Grimpe.fromJson(Map<String, dynamic> j) => Grimpe(
-        idGrimpe: j['id_grimpe'],
-        idSeance: j['id_seance'],
-        idLigne: j['id_ligne'],
+        idGrimpe: j['id'],
+        idSeance: j['seance_id'],
+        idLigne: j['ligne_id'],
         montee: j['montee'],
         top: j['top'],
         flash: j['flash'],
+        monteeTete: j['montee_tete'],
+        topTete: j['top_tete'],
+        flashTete: j['flash_tete'],
       );
-
-  Map<String, dynamic> toJson() => {
-        'id_grimpe': idGrimpe,
-        'id_seance': idSeance,
-        'id_ligne': idLigne,
-        'montee': montee,
-        'top': top,
-        'flash': flash,
-      };
 }
 
-/// Grimpe saisie par l'utilisateur, pas encore enregistrée par l'API.
-///
-/// Les champs « tête » sont refusés par l'API si la ligne ne peut pas être
-/// faite en tête.
 class GrimpeSaisie {
   final int ligneId, montee, top;
   final bool flash;
