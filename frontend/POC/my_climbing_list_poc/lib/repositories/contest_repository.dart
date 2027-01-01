@@ -1,6 +1,5 @@
 import 'package:my_climbing_list_poc/models/classement_model.dart';
 import 'package:my_climbing_list_poc/models/contest_model.dart';
-import 'package:my_climbing_list_poc/models/cotation.dart';
 import 'package:my_climbing_list_poc/models/ligne_model.dart';
 import 'package:my_climbing_list_poc/models/participation_model.dart';
 import 'package:my_climbing_list_poc/models/salle_model.dart';
@@ -12,52 +11,37 @@ class ContestRepository {
   final ApiService _api;
   ContestRepository(this._api);
 
+  // L'utilisateur connecté, pour retrouver sa participation et ses tops
+  Future<User> profil() => _api.getProfil();
+
   Future<List<Salle>> salles() => _api.getSalles();
 
   Future<List<Contest>> contests() => _api.getContests();
 
   Future<Contest?> contest(int id) => _api.getContest(id);
 
-  Future<List<User>> users() => _api.getUsers();
-
   Future<List<Classement>> classement(TypeLigne type) =>
       _api.getClassement(type);
 
-  // Les lignes d'un contest dans une salle
-  Future<List<Ligne>> lignes(Contest c, int salleId) async {
-    final lignes = await _api.getLignes(salleId: salleId);
-    return lignes.where((l) {
-      if (l.type != c.type.name) return false;
-      if (!c.permanent) return c.idLignes.contains(l.id);
-      final niveau = niveauCotation(l.cotation);
-      return niveau >= niveauCotation(c.cotationMin!) &&
-          niveau <= niveauCotation(c.cotationMax!);
-    }).toList();
-  }
+  // Les lignes d'un contest dans une salle, choisies par le serveur
+  Future<List<Ligne>> lignes(Contest c, int salleId) =>
+      _api.getLignesContest(c.id, salleId: salleId);
 
   Future<List<Participation>> participations(Contest c, int salleId) =>
-      _api.getParticipations(c.id, salleId);
+      _api.getParticipations(c.id, salleId: salleId);
 
   Future<List<TopContest>> tops(Contest c, int salleId) =>
-      _api.getTops(c.id, salleId);
+      _api.getTops(c.id, salleId: salleId);
 
   // Gratuit : inscription acceptée d'office. Payant : validée par le staff.
   Future<Participation> participer(Contest c, int salleId) =>
-      _api.createParticipation(Participation(
-        idContest: c.id,
-        idUser: idUtilisateurCourant,
-        idSalle: salleId,
-        statut: c.payant
-            ? StatutParticipation.enAttente
-            : StatutParticipation.valide,
-      ));
+      _api.createParticipation(c.id, salleId);
 
-  Future<void> marquerTop(Contest c, int salleId, Ligne l, bool top) {
-    final t = TopContest(
-        idContest: c.id,
-        idUser: idUtilisateurCourant,
-        idSalle: salleId,
-        idLigne: l.id);
-    return top ? _api.addTop(t) : _api.removeTop(t);
+  Future<void> marquerTop(Contest c, Ligne l, bool top) async {
+    if (top) {
+      await _api.addTop(c.id, l.id);
+    } else {
+      await _api.removeTop(c.id, l.id);
+    }
   }
 }
