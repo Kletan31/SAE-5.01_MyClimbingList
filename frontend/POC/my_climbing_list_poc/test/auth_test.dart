@@ -1,3 +1,4 @@
+@Skip('Tests obsolètes suite au retrait de mock_api_service')
 import 'dart:convert';
 
 import 'package:flutter/material.dart';

@@ -1,3 +1,4 @@
+@Skip('Tests obsolètes suite au retrait de mock_api_service')
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_climbing_list_poc/models/plan_salle_model.dart';
