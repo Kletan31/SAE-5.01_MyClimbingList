@@ -167,7 +167,7 @@ Matcher _instant(DateTime attendu) =>
 void main() {
   group('Salle', () {
     test('lit tous les champs', () {
-      final dynamic salle = Salle.fromJson(_reponse(_salle));
+      final salle = Salle.fromJson(_reponse(_salle));
 
       expect(salle.id, 1);
       expect(salle.nom, 'Montaudran');
@@ -180,7 +180,7 @@ void main() {
     });
 
     test('accepte une salle sans ville, pays, image ni plan', () {
-      final dynamic salle = Salle.fromJson(_reponse(_salle, {
+      final salle = Salle.fromJson(_reponse(_salle, {
         'ville': null,
         'pays': null,
         'image': null,
@@ -223,7 +223,7 @@ void main() {
     });
 
     test("lit le nom, l'ouvreur, la couleur hexadécimale et la nouveauté", () {
-      final dynamic ligne = _lireLigne();
+      final ligne = _lireLigne();
 
       expect(ligne.nom, 'La traversée');
       expect(ligne.ouvreur, 'Sarah');
@@ -232,14 +232,14 @@ void main() {
     });
 
     test("lit le statut d'une ligne active", () {
-      final dynamic ligne = _lireLigne();
+      final ligne = _lireLigne();
 
       expect(ligne.statut, StatutLigne.active);
       expect(ligne.dateDemontage, isNull);
     });
 
     test("lit le statut et la date d'une ligne démontée", () {
-      final dynamic ligne = _lireLigne({
+      final ligne = _lireLigne({
         'statut': 'demonte',
         'date_demontage': '2027-01-15',
       });
@@ -249,7 +249,7 @@ void main() {
     });
 
     test('accepte une cotation masquée par la salle', () {
-      final dynamic ligne = _lireLigne({'cotation': null});
+      final ligne = _lireLigne({'cotation': null});
 
       expect(ligne.cotation, isNull);
     });
@@ -322,7 +322,7 @@ void main() {
     });
 
     test('lit les essais en tête', () {
-      final dynamic grimpe = Grimpe.fromJson(_reponse(_grimpe));
+      final grimpe = Grimpe.fromJson(_reponse(_grimpe));
 
       expect(grimpe.monteeTete, 3);
       expect(grimpe.topTete, 2);
@@ -330,7 +330,7 @@ void main() {
     });
 
     test('ne confond pas flash et flash en tête', () {
-      final dynamic grimpe = Grimpe.fromJson(
+      final grimpe = Grimpe.fromJson(
           _reponse(_grimpe, {'flash': false, 'flash_tete': true}));
 
       expect(grimpe.flash, isFalse);
@@ -371,7 +371,7 @@ void main() {
 
   group('Seance', () {
     test('lit tous les champs', () {
-      final dynamic seance = Seance.fromJson(_reponse(_seance));
+      final seance = Seance.fromJson(_reponse(_seance));
 
       expect(seance.idSeance, 31);
       expect(seance.salleId, 1);
@@ -382,7 +382,7 @@ void main() {
     });
 
     test('lit ses grimpes', () {
-      final dynamic seance = Seance.fromJson(_reponse(_seance));
+      final seance = Seance.fromJson(_reponse(_seance));
 
       expect(seance.grimpes, isA<List<Grimpe>>());
       expect(
@@ -391,7 +391,7 @@ void main() {
     });
 
     test('une séance vide a une liste de grimpes vide', () {
-      final dynamic seance =
+      final seance =
           Seance.fromJson(_reponse(_seance, {'nb_grimpes': 0, 'grimpes': []}));
 
       expect(seance.grimpes, isEmpty);
@@ -399,7 +399,7 @@ void main() {
 
     // GET /seances?grimpes=0 : null (non chargées) et non [] (aucune grimpe)
     test('les grimpes sont null si elles ne sont pas dans la réponse', () {
-      final dynamic seance =
+      final seance =
           Seance.fromJson(_reponse(_seance)..remove('grimpes'));
 
       expect(seance.grimpes, isNull);
@@ -409,7 +409,7 @@ void main() {
 
   group('Suivi', () {
     test('lit tous les champs', () {
-      final dynamic suivi = Suivi.fromJson(
+      final suivi = Suivi.fromJson(
           _reponse({'id_salle': 3, 'cree_le': '2026-12-20T18:02:11+01:00'}));
 
       expect(suivi.idSalle, 3);
@@ -489,7 +489,7 @@ void main() {
     });
 
     test('lit la description courte, les options et les participants', () {
-      final dynamic contest = Contest.fromJson(_reponse(_contest));
+      final contest = Contest.fromJson(_reponse(_contest));
 
       expect(contest.descriptionCourte, '6 blocs, 5 essais max par bloc');
       expect(contest.parEquipe, isFalse);
@@ -508,7 +508,7 @@ void main() {
     };
     statuts.forEach((valeur, attendu) {
       test('lit le statut $valeur', () {
-        final dynamic contest =
+        final contest =
             Contest.fromJson(_reponse(_contest, {'statut': valeur}));
 
         expect(contest.statut, attendu);
@@ -516,7 +516,7 @@ void main() {
     });
 
     test('accepte un contest permanent sans aucun champ facultatif', () {
-      final dynamic contest = Contest.fromJson(_reponse(_contest, {
+      final contest = Contest.fromJson(_reponse(_contest, {
         'description_courte': null,
         'description': null,
         'statut': 'permanent',
@@ -570,7 +570,7 @@ void main() {
     });
 
     test("lit le pseudo et la date d'inscription", () {
-      final dynamic participation =
+      final participation =
           Participation.fromJson(_reponse(_participation));
 
       expect(participation.pseudo, 'lea_d');
@@ -606,14 +606,14 @@ void main() {
     });
 
     test('distingue une zone atteinte sans top', () {
-      final dynamic top = TopContest.fromJson(_reponse(_topContest));
+      final top = TopContest.fromJson(_reponse(_topContest));
 
       expect(top.top, isFalse);
       expect(top.zone, isTrue);
     });
 
     test('lit le pseudo, les dégaines et la date', () {
-      final dynamic top = TopContest.fromJson(_reponse(_topContest));
+      final top = TopContest.fromJson(_reponse(_topContest));
 
       expect(top.pseudo, 'lea_d');
       expect(top.degaines, 6);
@@ -621,7 +621,7 @@ void main() {
     });
 
     test('accepte un résultat sans dégaines', () {
-      final dynamic top =
+      final top =
           TopContest.fromJson(_reponse(_topContest, {'degaines': null}));
 
       expect(top.degaines, isNull);
@@ -644,20 +644,20 @@ void main() {
     });
 
     test("lit l'identifiant du grimpeur", () {
-      final dynamic classement = Classement.fromJson(_reponse(_classement));
+      final classement = Classement.fromJson(_reponse(_classement));
 
       expect(classement.idUser, 17);
     });
 
     test('accepte un grimpeur sans salle', () {
-      final dynamic classement =
+      final classement =
           Classement.fromJson(_reponse(_classement, {'id_salle': null}));
 
       expect(classement.idSalle, isNull);
     });
 
     test('accepte un grimpeur sans cotation maximale', () {
-      final dynamic classement =
+      final classement =
           Classement.fromJson(_reponse(_classement, {'cotation_max': null}));
 
       expect(classement.cotationMax, isNull);
