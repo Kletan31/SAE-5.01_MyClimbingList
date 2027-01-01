@@ -1,30 +1,36 @@
 class Salle {
   final int id;
-  final String nom, image, localisation;
+  final String nom;
 
-  /// Fichier du plan 2D de la salle (ex. "3.svg"), null si la salle n'en a pas.
-  final String? plan;
+  final String? image, ville, pays, plan;
+  final bool masquerCotationsRecentes;
 
   Salle(
       {required this.id,
       required this.nom,
-      required this.image,
-      required this.localisation,
-      this.plan});
+      this.image,
+      this.ville,
+      this.pays,
+      this.plan,
+      required this.masquerCotationsRecentes});
 
   factory Salle.fromJson(Map<String, dynamic> j) => Salle(
         id: j['id'],
         nom: j['nom'],
         image: j['image'],
-        localisation: j['localisation'],
+        ville: j['ville'],
+        pays: j['pays'],
         plan: j['plan'],
+        masquerCotationsRecentes: j['masquer_cotations_recentes']
       );
 
   Map<String, dynamic> toJson() => {
         'id': id,
         'nom': nom,
         'image': image,
-        'localisation': localisation,
+        'ville': ville,
+        'pays': pays,
         'plan': plan,
+        'masquer_cotations_recentes': masquerCotationsRecentes
       };
 }
