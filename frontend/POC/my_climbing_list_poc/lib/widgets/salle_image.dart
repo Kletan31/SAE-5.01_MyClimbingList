@@ -18,7 +18,9 @@ class SalleImage extends StatelessWidget {
       width: width,
       child: ClipRRect(
         borderRadius: BorderRadius.circular(borderRadius),
-        child: SizedBox.expand(child: _image(context)),
+        // Le Stack est nécessaire : la liste des salles mesure la hauteur de ses
+        // cartes avec IntrinsicHeight, que le LayoutBuilder de l'image refuse.
+        child: Stack(children: [Positioned.fill(child: _image(context))]),
       ),
     );
   }
