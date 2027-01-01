@@ -74,10 +74,7 @@ class ProjectsViewmodel extends ChangeNotifier {
 
   Future<void> supprimer(int id) async {
     await _api.deleteSeance(id);
-    grimpes = grimpes.where((g) => g.idSeance != id).toList();
-    // if (grimpes.length == 0) {
-    //   seances = seances.where((s) => s.idSeance != id).toList();
-    // }
+    grimpes = grimpes.where((g) => g.idGrimpe != id).toList();
     notifyListeners();
   }
 

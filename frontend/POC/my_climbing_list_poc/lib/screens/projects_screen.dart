@@ -94,7 +94,7 @@ class _ProjectsScreen extends StatelessWidget {
                                   color: Colors.white,
                                 ),
                               ),
-                              onDismissed: (_) => vm.supprimer(item.idSeance),
+                              onDismissed: (_) => vm.supprimer(item.idGrimpe),
                               child: ExpansionTile(
                                 key: PageStorageKey(item),
                                 shape: const Border(),
@@ -118,7 +118,7 @@ class _ProjectsScreen extends StatelessWidget {
                                             ),
                                           ),
                                           Text(
-                                            "${vm.type == TypeLigne.voie ? "Relais : ${ligne.relais}" : "Secteur : ${ligne.secteur}"} - ${ligne.couleur}",
+                                            "${vm.type == TypeLigne.voie ? "Relais : ${ligne.relais ?? '-'}" : "Secteur : ${ligne.secteur ?? '-'}"} - ${ligne.couleur ?? '-'}",
                                             style: const TextStyle(
                                               color: Colors.grey,
                                             ),
@@ -138,7 +138,7 @@ class _ProjectsScreen extends StatelessWidget {
                                                 couleur:
                                                     ligne.propriete.couleurHex),
                                             TagOuverture(
-                                              valeur: ligne.style,
+                                              valeur: ligne.style ?? '-',
                                             )
                                           ])),
                                     ),
