@@ -19,6 +19,21 @@ class ProjectsScreen extends StatelessWidget {
       );
 }
 
+/// Renvoie false si l'API échoue : la ligne glissée revient alors en place.
+Future<bool> _supprimer(
+    BuildContext context, ProjectsViewmodel vm, int idGrimpe) async {
+  try {
+    await vm.supprimer(idGrimpe);
+    return true;
+  } catch (e) {
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Impossible de supprimer le projet : $e')));
+    }
+    return false;
+  }
+}
+
 class _ProjectsScreen extends StatelessWidget {
   const _ProjectsScreen();
 
@@ -94,7 +109,8 @@ class _ProjectsScreen extends StatelessWidget {
                                   color: Colors.white,
                                 ),
                               ),
-                              onDismissed: (_) => vm.supprimer(item.idGrimpe),
+                              confirmDismiss: (_) =>
+                                  _supprimer(context, vm, item.idGrimpe),
                               child: ExpansionTile(
                                 key: PageStorageKey(item),
                                 shape: const Border(),
