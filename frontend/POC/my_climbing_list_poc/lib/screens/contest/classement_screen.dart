@@ -79,7 +79,7 @@ class _CarteRang extends StatelessWidget {
                       fontSize: 16, fontWeight: FontWeight.bold)),
             ),
             Etiquette(
-                texte: c.cotationMax,
+                texte: c.cotationMax ?? '-',
                 couleur: GradeBadge.couleurPour(c.cotationMax)),
           ]),
           const SizedBox(height: 6),
