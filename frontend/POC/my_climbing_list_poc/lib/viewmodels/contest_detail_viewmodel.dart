@@ -4,10 +4,8 @@ import 'package:my_climbing_list_poc/models/ligne_model.dart';
 import 'package:my_climbing_list_poc/models/participation_model.dart';
 import 'package:my_climbing_list_poc/models/salle_model.dart';
 import 'package:my_climbing_list_poc/models/top_contest_model.dart';
-import 'package:my_climbing_list_poc/models/user_model.dart';
 import 'package:my_climbing_list_poc/repositories/contest_repository.dart';
 import 'package:my_climbing_list_poc/services/api_events.dart';
-import 'package:my_climbing_list_poc/services/api_service.dart';
 
 // Format « 1000 points » : chaque ligne vaut 1000 points,
 // partagés entre tous les grimpeurs qui l'ont toppée
@@ -48,17 +46,17 @@ class ContestDetailViewModel extends ChangeNotifier {
   List<Ligne> lignes = [];
   List<Participation> _participations = [];
   List<TopContest> _tops = [];
-  Map<int, User> _users = {};
+  int? _monId; // id de l'utilisateur connecté
   OngletResultat onglet = OngletResultat.classement;
   FiltreGenre filtre = FiltreGenre.general;
 
   Future<void> charger() async {
     try {
+      _monId ??= (await _repo.profil()).id;
       contest = await _repo.contest(contest.id) ?? contest;
       lignes = await _repo.lignes(contest, salle.id);
       _participations = await _repo.participations(contest, salle.id);
       _tops = await _repo.tops(contest, salle.id);
-      _users = {for (final u in await _repo.users()) u.id: u};
       erreur = null;
     } catch (e) {
       erreur = e.toString();
@@ -70,9 +68,8 @@ class ContestDetailViewModel extends ChangeNotifier {
 
   // ---------- Inscription ----------
 
-  Participation? get _maParticipation => _participations
-      .where((p) => p.idUser == idUtilisateurCourant)
-      .firstOrNull;
+  Participation? get _maParticipation =>
+      _participations.where((p) => p.idUser == _monId).firstOrNull;
 
   bool get inscrit => _maParticipation != null;
 
@@ -126,8 +123,9 @@ class ContestDetailViewModel extends ChangeNotifier {
   Set<int> get _valides =>
       {for (final p in _participations.where((p) => p.validee)) p.idUser};
 
+  // Un résultat peut être une zone sans top : il ne rapporte pas de points
   Iterable<TopContest> get _topsValides =>
-      _tops.where((t) => _valides.contains(t.idUser));
+      _tops.where((t) => t.top && _valides.contains(t.idUser));
 
   int _nbTops(int idLigne) =>
       _topsValides.where((t) => t.idLigne == idLigne).length;
@@ -139,11 +137,14 @@ class ContestDetailViewModel extends ChangeNotifier {
     return aTop(l) && n > 0 ? pointsParLigne ~/ n : pointsParLigne ~/ (n + 1);
   }
 
-  bool aTop(Ligne l) =>
-      _tops.any((t) => t.idUser == idUtilisateurCourant && t.idLigne == l.id);
+  bool aTop(Ligne l) => _tops.any((t) => t.top && _estMonResultat(t, l));
+
+  bool _estMonResultat(TopContest t, Ligne l) =>
+      t.idUser == _monId && t.idLigne == l.id;
 
   Future<void> basculerTop(Ligne l) async {
-    if (!peutCocher) return;
+    final participation = _maParticipation;
+    if (!peutCocher || participation == null) return;
     final top = !aTop(l);
     // affichage immédiat, confirmé par le rechargement
     if (top) {
@@ -151,19 +152,20 @@ class ContestDetailViewModel extends ChangeNotifier {
         ..._tops,
         TopContest(
             idContest: contest.id,
-            idUser: idUtilisateurCourant,
+            idUser: participation.idUser,
+            pseudo: participation.pseudo,
             idSalle: salle.id,
-            idLigne: l.id),
+            idLigne: l.id,
+            top: true,
+            zone: false,
+            date: DateTime.now()),
       ];
     } else {
-      _tops = _tops
-          .where(
-              (t) => !(t.idUser == idUtilisateurCourant && t.idLigne == l.id))
-          .toList();
+      _tops = _tops.where((t) => !_estMonResultat(t, l)).toList();
     }
     notifyListeners();
     try {
-      await _repo.marquerTop(contest, salle.id, l, top);
+      await _repo.marquerTop(contest, l, top);
     } catch (e) {
       erreur = e.toString();
       await charger();
@@ -173,6 +175,10 @@ class ContestDetailViewModel extends ChangeNotifier {
   // ---------- Classement ----------
 
   List<Rang> get classement {
+    // TODO : l'API ne donne pas le genre des participants
+    if (filtre != FiltreGenre.general) return const [];
+
+    final pseudos = {for (final p in _participations) p.idUser: p.pseudo};
     final idLignes = {for (final l in lignes) l.id};
     final totaux = <int, double>{for (final id in _valides) id: 0};
     for (final t in _topsValides.where((t) => idLignes.contains(t.idLigne))) {
@@ -180,21 +186,14 @@ class ContestDetailViewModel extends ChangeNotifier {
           totaux[t.idUser]! + pointsParLigne / _nbTops(t.idLigne);
     }
     final scores = totaux.map((id, s) => MapEntry(id, s.round()));
-    final genre = switch (filtre) {
-      FiltreGenre.general => null,
-      FiltreGenre.femmes => 'F',
-      FiltreGenre.hommes => 'M',
-    };
-    final liste = scores.entries
-        .where((e) => genre == null || _users[e.key]?.genre == genre)
-        .toList()
+    final liste = scores.entries.toList()
       ..sort((a, b) => b.value.compareTo(a.value));
     // ex aequo : même rang
     return [
       for (final e in liste)
         Rang(
           1 + liste.where((o) => o.value > e.value).length,
-          _users[e.key]?.nomUtilisateur ?? 'Grimpeur ${e.key}',
+          pseudos[e.key] ?? 'Grimpeur ${e.key}',
           e.value,
         ),
     ];
